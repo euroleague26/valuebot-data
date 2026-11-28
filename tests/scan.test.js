@@ -106,3 +106,94 @@ g0.m["ml2|"]._l = 300;
 tips = VB.findValue(offers, f2, cfg, now).tips.filter(t => t.market === "ml2");
 assert.strictEqual(tips.length, 0, "nízký limit, +4 %");
 console.log("OK hranice EV");
+
+// 5) detail zápasu
+const cell = (name, odd) => ({ name, odd, active: true });
+const box = (name, cells) => ({ name, cells });
+const tbl = (id, name, boxes) => ({ eventStatId: id, name, boxes });
+const hb = { sport: "hokej", match_id: 77, name: "Minnesota Wild - Chicago Blackhawks", competition: "NHL", home: "Minnesota Wild",
+  away: "Chicago Blackhawks", start_ts: st, url: "/x/77", player: null };
+const hdet = { eventTables: [
+  tbl("WINNER_3W-1/1", "Výsledek zápasu", [box(undefined, [cell("Minnesota Wild", 1.65), cell("Remíza", 4.5), cell("Chicago Blackhawks", 4.02)]),
+    box(undefined, [cell("Neprohra Minnesota Wild", 1.2), cell("Nebude remíza", 1.19), cell("Neprohra Chicago Blackhawks", 2.3)])]),
+  tbl("WINNER_2W-1/0", "Vítěz zápasu do rozhodnutí", [box(undefined, [cell("Minnesota Wild", 1.35), cell("Chicago Blackhawks", 2.86)])]),
+  tbl("ASIAN_TOTAL-1/3", "Počet gólů v 1. třetině", [box(undefined, [cell("Méně než 1.5", 2.03), cell("Více než 1.5", 1.65)])]),
+  tbl("TOTAL_PARTICIPANT-1/1", "Počet gólů týmu v zápasu", [box("Chicago Blackhawks", [cell("Méně než 2.5", 1.75), cell("Více než 2.5", 2.4)])]),
+  tbl("ASIAN_HANDICAP_2W_HOME-1/1", "Handicap v zápasu", [box(undefined, [cell("Minnesota Wild -1.5", 1.97), cell("Chicago Blackhawks +1.5", 1.75)])]),
+  tbl("GOALS_BETWEEN_TIME-1/1", "Góly mezi minutami", [box("Mezi 1. a 5.", [cell("Méně než 0.5", 1.44)])]),
+] };
+const hp = VB.parseDetail(hdet, hb);
+const keys = hp.map((o) => `${o.fkeys[0]}#${o.selection}`);
+for (const k of ["ml3@6|#home", "ml3@6|#draw", "dc@6|#x2", "dc@6|#12", "ml2|#away", "total@1|1.5#over", "tta@6|2.5#over", "spread@6|-1.5#home", "spread@6|-1.5#away"])
+  assert.ok(keys.includes(k), "chybí " + k + " v " + keys.join(","));
+assert.strictEqual(hp.length, 14);
+// Pinnacle má Chicago jako domácí -> prohozeno
+const hfair = { generated: now, games: [{ s: "hokej", h: "Chicago Blackhawks", a: "Minnesota Wild", t: st, m: {
+  "ml2|": { home: [0.3, "a1"], away: [0.7, "a2"], _l: 3000 },
+  "ml3@6|": { home: [0.2, "b1"], draw: [0.22, "b2"], away: [0.58, "b3"], _l: 1500 },
+  "total@1|1.5": { over: [0.5, "c1"], under: [0.5, "c2"], _l: 500 },
+  "tth@6|2.5": { over: [0.45, "d1"], under: [0.55, "d2"], _l: 400 },
+  "spread@6|1.5": { home: [0.6, "e1"], away: [0.4, "e2"], _l: 800 } }, p: [] }] };
+const cfgD = { ...cfg, ev_tiers: [{ min_limit: 0, min_ev: 0.03 }], min_ev_low: 0.03 };
+const hres = VB.findValue(hp, hfair, cfgD, now).tips;
+const hk = hres.map((t) => `${t.label.split(":").pop().trim()}@${t.odds}`).sort();
+// total 1.5 přes 1.65 a pod 2.03 (fér 2.0) -> +1.5 % ne; Chicago přes 2.5 góly 2.4 vs fér 0.45 -> +8 %; dc x2 2.3 vs 0.42 -> -3 %
+// handicap: Minnesota -1.5 = Pinnacle away -1.5 (0.4) @1.97 -> -21 %; Chicago +1.5 = home +1.5 (0.6) @1.75 -> +5 %
+assert.deepStrictEqual(hk, ["Chicago Blackhawks +1.5@1.75", "Více než 2.5@2.4"], JSON.stringify(hk));
+const tt = hres.find((t) => t.odds === 2.4);
+assert.strictEqual(tt.ref, "d1");
+console.log("OK detail hokej");
+
+// fotbal: dvojitá šance z 1X2, model trhy, deduplikace s výpisem
+const fb = { sport: "fotbal", match_id: 4, name: "Arsenal - Chelsea", competition: "PL", home: "Arsenal", away: "Chelsea", start_ts: st, url: "/x/4", player: null };
+const fdet = { eventTables: [
+  tbl("WINNER_3W-1/1", "Výsledek zápasu", [box(undefined, [cell("Arsenal", 2.2), cell("Remíza", 3.4), cell("Chelsea", 4.0)]),
+    box(undefined, [cell("Neprohra Arsenal", 1.45), cell("Nebude remíza", 1.3), cell("Neprohra Chelsea", 1.9)])]),
+  tbl("DRAW_NO_BET-1/1", "Bez remízy", [box(undefined, [cell("Arsenal", 1.75), cell("Chelsea", 3.3)])]),
+  tbl("BOTH_SHOOTS_X_GOALS-1/1", "Každý tým dá", [box("1 a více gólů", [cell("Ano", 2.1), cell("Ne", 1.7)])]),
+  tbl("EXACT_RESULT-1/1", "Přesný výsledek", [box(undefined, [cell("1:1", 6.0), cell("2:0", 9.5)])]),
+  tbl("MATCH_BET_AND_TOTALS-1/1", "Výsledek a góly", [box(undefined, [cell("Arsenal a Více než 2.5", 4.2), cell("Remíza a Méně než 2.5", 5.5)])]),
+  tbl("Xth_GOAL-1/1", "Kdo dá", [box("1. gól", [cell("Arsenal", 1.8), cell("Nikdo", 12), cell("Chelsea", 2.6)])]),
+] };
+const fp = VB.parseDetail(fdet, fb);
+assert.ok(fp.some((o) => o.fkeys[0] === "mbt|2.5" && o.selection === "home_over"));
+assert.ok(fp.some((o) => o.fkeys[0] === "fg|" && o.selection === "none"));
+const ffair = { generated: now, games: [{ s: "fotbal", h: "Arsenal", a: "Chelsea", t: st, m: {
+  "ml3|": { home: [0.5, "f1"], draw: [0.27, "f2"], away: [0.23, "f3"], _l: 10000 },
+  "btts|": { yes: [0.52, "x1"], no: [0.48, "x2"], _l: 10000, _src: "M" },
+  "cs|": { "1:1": [0.12, "x3"], "2:0": [0.09, "x4"], _l: 10000, _src: "M" } }, p: [] }] };
+const lst = VB.parseOffers(payload("WINNER_WHOLE_MATCH", [tm(4, "Arsenal", "Chelsea", [{ oppsTab: [opp("1", 2.2), opp("x", 3.4), opp("2", 4.0)] }])]), "ml3", "WINNER_WHOLE_MATCH", "fotbal");
+const fres = VB.findValue([...lst, ...fp], ffair, { ...cfgD, max_odds_model: 12, min_ev_model: 0.05, kelly_fraction_model: 0.125 }, now).tips;
+const fk2 = fres.map((t) => `${t.market}:${t.selection}@${t.odds}`).sort();
+// Arsenal 2.2 vs 0.5 -> +10 % (jen jednou, z výpisu); 1x 1.45 vs 0.77 -> +11.7 %; DNB Arsenal 1.75 vs 0.685 -> +19.9 %;
+// DNB Chelsea 3.3 vs 0.315 -> +4 %; btts ano 2.1 vs 0.52 -> +9.2 % (model, >5 %); 1:1 6.0 vs 0.12 -> -28 %; 2:0 9.5 vs 0.09 -> -14.5 %
+assert.deepStrictEqual(fk2, ["detail:1x@1.45", "detail:away@3.3", "detail:home@1.75", "detail:yes@2.1", "ml3:home@2.2"], JSON.stringify(fk2));
+const dcT = fres.find((t) => t.selection === "1x");
+assert.strictEqual(dcT.ref, "d:sum:f1,f2");
+const bt = fres.find((t) => t.selection === "yes");
+assert.strictEqual(bt.src, "M");
+assert.strictEqual(bt.min_ev, 0.05);
+console.log("OK detail fotbal");
+
+// tenis: gamy (g_) a sety
+const tb = { sport: "tenis", match_id: 9, name: "Faurel T. - Duran T.", competition: "ATP", home: "Faurel T.", away: "Duran T.", start_ts: st, url: "/x/9", player: null };
+const tdet = { eventTables: [
+  tbl("WINNER_2W-1/1", "Vítěz zápasu", [box(undefined, [cell("T.Faurel", 1.57), cell("T.Duran", 2.39)])]),
+  tbl("WINNER_2W-1/s", "Vítěz 1. setu", [box(undefined, [cell("T.Faurel", 1.59), cell("T.Duran", 2.21)])]),
+  tbl("ASIAN_TOTAL-1/1", "Počet gamů", [box(undefined, [cell("Méně než 21.5", 1.9), cell("Více než 21.5", 1.9)])]),
+  tbl("ASIAN_HANDICAP_2W_HOME-1/1", "Handicap gamy", [box(undefined, [cell("T.Faurel -3.5", 2.05), cell("T.Duran +3.5", 1.67)])]),
+  tbl("TOTAL_PARTICIPANT-1/0", "Vyhrané sety", [box("T.Faurel", [cell("Méně než 0.5", 4.0)])]),
+  tbl("TOTAL_NUMBER_OF_SETS-2/v", "Počet setů", [box(undefined, [cell("Méně než 2.5", 1.53), cell("Více než 2.5", 2.3)])]),
+  tbl("EXACT_RESULT-2/v", "Přesný výsledek", [box(undefined, [cell("2:0", 2.37), cell("2:1", 3.9)]), box(undefined, [cell("0:2", 4.02)])]),
+] };
+const tp = VB.parseDetail(tdet, tb).map((o) => `${o.fkeys.join("/")}#${o.selection}`);
+for (const k of ["ml2|#home", "ml2@1|#away", "g_total|21.5/total|21.5#over", "g_spread|-3.5/spread|-3.5#home", "total|2.5#over", "spread|-1.5#home", "spread|1.5#away"])
+  assert.ok(tp.includes(k), "tenis chybí " + k + " v " + tp.join(","));
+assert.ok(!tp.some((k) => k.startsWith("tth")), "vyhrané sety se nesmí brát");
+// prohození klíčů
+assert.deepStrictEqual(VB.swapKey("mbt|2.5", "home_over"), ["mbt|2.5", "away_over"]);
+assert.deepStrictEqual(VB.swapKey("c_tth@1|4.5", "over"), ["c_tta@1|4.5", "over"]);
+assert.deepStrictEqual(VB.swapKey("g_spread|-3.5", "home"), ["g_spread|3.5", "away"]);
+assert.deepStrictEqual(VB.swapKey("cs|", "2:0"), ["cs|", "0:2"]);
+assert.deepStrictEqual(VB.swapKey("dc@6|", "1x"), ["dc@6|", "x2"]);
+console.log("OK detail tenis");

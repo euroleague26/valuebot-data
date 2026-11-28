@@ -212,6 +212,145 @@ const VB = (() => {
     return out;
   }
 
+  // ---- detail zápasu (všechny trhy jednoho zápasu) ----
+  // eventStatId "TYP-n/k": k = 0 vč. prodloužení, 1 celý zápas (hokej: základní doba), 2 poločasy, 3 třetiny, 4 čtvrtiny, s sety
+  const PER = {
+    fotbal: (n, k) => (k === "1" ? 0 : k === "2" && n === 1 ? 1 : null),
+    hokej: (n, k) => (k === "0" ? 0 : k === "1" ? 6 : k === "3" ? n : null),
+    basketbal: (n, k) => (k === "0" ? 0 : k === "2" ? n : k === "4" ? n + 2 : null),
+    tenis: (n, k) => (k === "1" ? 0 : k === "s" ? n : null),
+    "šipky": (n, k) => (k === "1" ? 0 : null),
+  };
+  const fk = (pre, mk, per, line) => `${pre}${mk}${per ? "@" + per : ""}|${line === null || line === undefined ? "" : Number(line)}`;
+  const OU = (s) => {
+    const m = (s || "").trim().match(/^(Méně|Více) než ([\d.,]+)$/);
+    return m ? [m[1] === "Více" ? "over" : "under", parseFloat(m[2].replace(",", "."))] : null;
+  };
+
+  function parseDetail(match, base) {
+    const sport = base.sport, per = PER[sport], out = [];
+    if (!per) return out;
+    const tabs = match.eventTables || [];
+    let H = base.home, A = base.away;
+    const w = tabs.find((t) => /^WINNER_[23]W-/.test(t.eventStatId || ""));
+    if (w && w.boxes && w.boxes[0] && (w.boxes[0].cells || []).length >= 2) {
+      const c = w.boxes[0].cells;
+      H = c[0].name; A = c[c.length - 1].name;
+    }
+    const side = (txt) => {
+      const t = (txt || "").trim(), mh = t === H || t.startsWith(H + " "), ma = t === A || t.startsWith(A + " ");
+      if (mh && ma) return H.length >= A.length ? "home" : "away";
+      return mh ? "home" : ma ? "away" : null;
+    };
+    const tennis = sport === "tenis", fb = sport === "fotbal";
+    for (const t of tabs) {
+      const m = (t.eventStatId || "").match(/^([A-Za-z0-9_]+)-(\d+)\/(\w)$/);
+      if (!m) continue;
+      const type = m[1], n = +m[2], k = m[3], p = per(n, k);
+      const corner = /CORNER/.test(type), pre = corner ? ["c_"] : tennis ? ["g_", ""] : [""];
+      for (const b of t.boxes || []) {
+        for (const c of b.cells || []) {
+          if (c.active === false || !(c.odd > 1)) continue;
+          let r = null; // [klíče, výběr, linie]
+          const nm = (c.name || "").trim();
+          if (tennis && type === "TOTAL_NUMBER_OF_SETS" && k === "v") {
+            const ou = OU(nm); if (ou) r = [[fk("", "total", 0, ou[1])], ou[0], ou[1]];
+          } else if (tennis && type === "EXACT_RESULT" && k === "v") {
+            if (nm === "2:0") r = [[fk("", "spread", 0, -1.5)], "home", -1.5];
+            else if (nm === "0:2") r = [[fk("", "spread", 0, 1.5)], "away", 1.5];
+          } else if (p === null) {
+            continue;
+          } else if (type === "WINNER_3W") {
+            const dcm = nm.match(/^Neprohra (.+)$/);
+            if (nm === "Nebude remíza") r = [[fk("", "dc", p)], "12", null];
+            else if (dcm) { const sd = side(dcm[1]); if (sd) r = [[fk("", "dc", p)], sd === "home" ? "1x" : "x2", null]; }
+            else { const sd = nm === "Remíza" ? "draw" : side(nm); if (sd) r = [[fk("", "ml3", p)], sd, null]; }
+          } else if (type === "WINNER_2W") {
+            if (fb) continue; // fotbal "do rozhodnutí" (pohár) nemá referenci
+            const sd = side(nm); if (sd) r = [[fk("", "ml2", p)], sd, null];
+          } else if (type === "DRAW_NO_BET") {
+            const sd = side(nm); if (sd) r = [[fk("", "ml2", p), fk("", "dnb", p)], sd, null];
+          } else if (type === "ASIAN_TOTAL" || type === "ASIAN_TOTAL_CORNER") {
+            const ou = OU(nm); if (ou) r = [pre.map((x) => fk(x, "total", p, ou[1])), ou[0], ou[1]];
+          } else if (type === "TOTAL_PARTICIPANT" || type === "TOTAL_CORNERS_PARTICIPANT") {
+            if (tennis && k !== "1") continue; // tenis k=0 = počet vyhraných setů
+            const ou = OU(nm), sd = side(b.name);
+            if (ou && sd) r = [pre.map((x) => fk(x, sd === "home" ? "tth" : "tta", p, ou[1])), ou[0], ou[1]];
+          } else if (/^ASIAN_(HANDICAP|HCP_CORNERS)_2W_(HOME|AWAY)$/.test(type)) {
+            const hm = nm.match(/^(.+?) ([+-]?\d+(?:[.,]\d+)?)$/);
+            const sd = hm && side(hm[1]);
+            if (sd) {
+              const L = parseFloat(hm[2].replace(",", ".")), hl = sd === "home" ? L : -L;
+              r = [pre.map((x) => fk(x, "spread", p, hl)), sd, hl];
+            }
+          } else if (fb && p === 0) {
+            if (type === "BOTH_SHOOTS_X_GOALS" && /^1 a/.test(b.name || "")) {
+              const sel = { Ano: "yes", Ne: "no" }[nm]; if (sel) r = [[fk("", "btts", 0)], sel, null];
+            } else if (type === "MATCH_BET_AND_TOTALS") {
+              const mm = nm.match(/^(.+) a (Méně|Více) než ([\d.,]+)$/);
+              if (mm) {
+                const sd = mm[1] === "Remíza" ? "draw" : side(mm[1]), L = parseFloat(mm[3].replace(",", "."));
+                if (sd) r = [[fk("", "mbt", 0, L)], `${sd}_${mm[2] === "Více" ? "over" : "under"}`, L];
+              }
+            } else if (type === "EXACT_RESULT" && /^\d+:\d+$/.test(nm)) r = [[fk("", "cs", 0)], nm, null];
+            else if (type === "TOTAL_INTERVAL" && /^\d+$/.test(nm)) r = [[fk("", "tg", 0)], nm, null];
+            else if (type === "Xth_GOAL" && /^1\./.test(b.name || "")) {
+              const sd = nm === "Nikdo" ? "none" : side(nm); if (sd) r = [[fk("", "fg", 0)], sd, null];
+            }
+          }
+          if (!r) continue;
+          const label = `${t.name}${b.name && b.nameVisible !== false && !/^(undefined)?$/.test(b.name) ? " – " + b.name : ""}: ${nm}`;
+          out.push({ ...base, market: "detail", fkeys: r[0], selection: r[1], line: r[2], odds: +c.odd, label, table: t.eventStatId,
+            push: r[2] !== null && Number.isInteger(r[2]) && /total|tth|tta|spread/.test(r[0][0]) });
+        }
+      }
+    }
+    return out;
+  }
+
+  // klíč pro prohozené domácí/hosty (Tipsport má opačné pořadí než Pinnacle)
+  const SWAP_SEL = { home: "away", away: "home", "1x": "x2", x2: "1x" };
+  function swapKey(key, sel) {
+    const m = key.match(/^(c_|g_)?([a-z0-9]+)(@\d+)?\|(.*)$/);
+    if (!m) return [key, sel];
+    let [, pre = "", mk, per = "", line] = m;
+    if (mk === "tth") mk = "tta"; else if (mk === "tta") mk = "tth";
+    if (mk === "spread" && line !== "") line = String(-Number(line));
+    let s = SWAP_SEL[sel] || sel;
+    if (mk === "mbt") s = sel.replace(/^(home|away)_/, (x, a) => SWAP_SEL[a] + "_");
+    if (mk === "cs") s = sel.split(":").reverse().join(":");
+    return [`${pre}${mk}${per}|${line}`, s];
+  }
+
+  // záznam z férových kurzů; dvojitá šance a DNB se dopočítají z 1X2, pokud nejsou přímo
+  function entryOf(game, key) {
+    if (game.m[key]) return game.m[key];
+    const m = key.match(/^(dc|dnb)(@\d+)?\|$/);
+    if (!m) return null;
+    const e = game.m[`ml3${m[2] || ""}|`];
+    if (!e || !e.home || !e.draw || !e.away) return null;
+    const [h, d, a] = [e.home, e.draw, e.away];
+    const out = { _l: e._l, _src: e._src };
+    if (m[1] === "dc") {
+      out["1x"] = [h[0] + d[0], `d:sum:${h[1]},${d[1]}`];
+      out["12"] = [h[0] + a[0], `d:sum:${h[1]},${a[1]}`];
+      out.x2 = [d[0] + a[0], `d:sum:${d[1]},${a[1]}`];
+    } else {
+      out.home = [h[0] / (h[0] + a[0]), `d:norm:${h[1]},${a[1]}`];
+      out.away = [a[0] / (h[0] + a[0]), `d:norm:${a[1]},${h[1]}`];
+    }
+    return out;
+  }
+
+  function lookupDetail(game, o, swapped) {
+    for (const k0 of o.fkeys) {
+      const [key, sel] = swapped ? swapKey(k0, o.selection) : [k0, o.selection];
+      const e = entryOf(game, key);
+      if (e && e[sel]) return [e[sel][0], e[sel][1], e._l ?? null, e._src || "P", key];
+    }
+    return null;
+  }
+
   // ---- výpočet ----
   const mkey = (market, line) => (line === null || line === undefined ? `${market}|` : `${market}|${Number(line)}`);
   const PROPS = new Set(["scorer", "player_points"]);
@@ -239,18 +378,19 @@ const VB = (() => {
   }
 
   // Hranice EV podle spolehlivosti férového kurzu: čím vyšší limit Pinnacle, tím přesnější kurz.
-  function requiredEv(market, limit, cfg) {
+  function requiredEv(market, limit, cfg, src) {
     if (PROPS.has(market)) return cfg.min_ev_props;
+    if (src === "M") return cfg.min_ev_model ?? cfg.min_ev_low;
     for (const tier of cfg.ev_tiers) if (limit !== null && limit !== undefined && limit >= tier.min_limit) return tier.min_ev;
     return cfg.min_ev_low;
   }
 
-  function kelly(p, odds, cfg) {
+  function kelly(p, odds, cfg, frac) {
     const b = odds - 1;
     if (b <= 0) return 0;
     const f = (p * odds - 1) / b;
     if (f <= 0) return 0;
-    let stake = cfg.bankroll_czk * Math.min(f * cfg.kelly_fraction, cfg.max_stake_pct);
+    let stake = cfg.bankroll_czk * Math.min(f * (frac ?? cfg.kelly_fraction), cfg.max_stake_pct);
     stake = Math.floor(stake / cfg.stake_rounding_czk) * cfg.stake_rounding_czk;
     return stake >= cfg.min_stake_czk ? stake : 0;
   }
@@ -258,7 +398,7 @@ const VB = (() => {
   function findValue(offers, fair, cfg, now) {
     const bySport = {};
     for (const g of fair.games) (bySport[g.s] = bySport[g.s] || []).push(g);
-    const cache = new Map(), kcache = new Map(), found = [], unmatched = {};
+    const cache = new Map(), kcache = new Map(), found = [], unmatched = {}, seen = new Set();
     let kambiFiltered = 0;
     for (const o of offers) {
       if (o.start_ts - now < cfg.min_minutes_to_start * 60) continue;
@@ -266,18 +406,30 @@ const VB = (() => {
       if (!cache.has(o.match_id)) cache.set(o.match_id, matchEvent(o, bySport[o.sport] || [], cfg));
       const m = cache.get(o.match_id);
       if (!m) { unmatched[`${o.sport}: ${o.name} (${o.competition})`] = 1; continue; }
-      let hit, pinName = `${m.ev.h} - ${m.ev.a}`;
+      let hit, pinName = `${m.ev.h} - ${m.ev.a}`, fkey;
       if (PROPS.has(o.market)) {
         hit = lookupProp(m.ev, o.market, o.player, o.line, o.selection, cfg.aliases);
         if (hit) { pinName += ` / ${hit[3]}`; hit = [hit[0], hit[1], hit[2], "P"]; }
-      } else hit = lookupMain(m.ev, o.market, o.line, o.selection, m.swapped);
+        fkey = `${o.market}|${o.player}|${o.line}`;
+      } else if (o.market === "detail") {
+        hit = lookupDetail(m.ev, o, m.swapped);
+        fkey = hit && hit[4];
+      } else {
+        hit = lookupMain(m.ev, o.market, o.line, o.selection, m.swapped);
+        const [k2, s2] = m.swapped ? swapKey(mkey(o.market, o.line), o.selection) : [mkey(o.market, o.line), o.selection];
+        fkey = `${k2}#${s2}`;
+      }
       if (!hit) continue;
+      if (o.market === "detail") fkey = `${hit[4]}#${m.swapped ? swapKey(o.fkeys[0], o.selection)[1] : o.selection}`;
+      const dk = `${o.match_id}|${fkey}`;
+      if (seen.has(dk)) continue; // stejný trh z výpisu i z detailu
+      seen.add(dk);
       const [p, ref, limit, src] = hit;
-      const isProp = PROPS.has(o.market);
-      const maxOdds = isProp ? cfg.max_odds_props : cfg.max_odds;
-      const maxEv = isProp ? cfg.max_ev_props : cfg.max_ev;
+      const isProp = PROPS.has(o.market), isModel = src === "M";
+      const maxOdds = isProp ? cfg.max_odds_props : isModel ? cfg.max_odds_model ?? cfg.max_odds : cfg.max_odds;
+      const maxEv = isProp ? cfg.max_ev_props : isModel ? cfg.max_ev_model ?? cfg.max_ev : cfg.max_ev;
       const ev = p * o.odds - 1;
-      const minEv = requiredEv(o.market, limit, cfg);
+      const minEv = requiredEv(o.market, limit, cfg, src);
       if (ev < minEv || ev > maxEv || o.odds < cfg.min_odds || o.odds > maxOdds) continue;
       // kontrolní filtr Kambi (jen hlavní trhy, kde ho máme)
       const kg = (fair.kambi || {})[o.sport];
@@ -290,7 +442,7 @@ const VB = (() => {
           if (e && e[s] && o.odds < 1 / e[s]) { kambiFiltered++; continue; }
         }
       }
-      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, stake: kelly(p, o.odds, cfg),
+      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : undefined),
         ref, pin_name: pinName, match_score: m.score });
     }
     found.sort((x, y) => y.ev - x.ev);
@@ -323,10 +475,65 @@ const VB = (() => {
     return { offers, log };
   }
 
-  async function scan(fair, cfg) {
+  // výběr zápasů pro detail: spárované s férovými kurzy, nejdřív ty s nejvyšším limitem Pinnacle (+ tenis zvlášť)
+  function pickDetails(offers, fair, cfg, now) {
+    const bySport = {}, seen = new Map();
+    for (const g of fair.games) (bySport[g.s] = bySport[g.s] || []).push(g);
+    for (const o of offers) {
+      if (seen.has(o.match_id) || PROPS.has(o.market) || o.market === "outright" || !PER[o.sport]) continue;
+      if (o.start_ts - now < cfg.min_minutes_to_start * 60 || o.start_ts - now > cfg.detail_hours_ahead * 3600) continue;
+      const m = matchEvent(o, bySport[o.sport] || [], cfg);
+      if (!m) { seen.set(o.match_id, null); continue; }
+      const keys = Object.keys(m.ev.m || {});
+      const lim = Math.max(0, ...keys.map((k) => m.ev.m[k]._l || 0));
+      const base = { sport: o.sport, match_id: o.match_id, name: o.name, competition: o.competition, home: o.home, away: o.away,
+        start_ts: o.start_ts, url: o.url, player: null };
+      seen.set(o.match_id, { base, lim, n: keys.length });
+    }
+    const all = [...seen.values()].filter((x) => x && x.n > 3);
+    all.sort((a, b) => b.lim - a.lim || b.n - a.n);
+    const ten = all.filter((x) => x.base.sport === "tenis").slice(0, cfg.detail_max_tennis);
+    const rest = all.filter((x) => x.base.sport !== "tenis").slice(0, cfg.detail_max);
+    return [...rest, ...ten];
+  }
+
+  async function fetchDetails(targets, job) {
+    const out = [];
+    let i = 0;
+    for (const t of targets) {
+      i++;
+      if (job) job.progress = `detail ${i}/${targets.length}`;
+      try {
+        const r = await fetch(`/rest/offer/v3/matches/${t.base.match_id}?fromResults=false&ticketBuilderId=1`);
+        if (r.ok) {
+          const d = await r.json();
+          if (d.match && !d.match.inLive) out.push(...parseDetail(d.match, t.base));
+        }
+      } catch (e) { /* jeden zápas nevadí */ }
+      await new Promise((res) => setTimeout(res, 250));
+    }
+    return out;
+  }
+
+  async function scan(fair, cfg, job) {
+    if (job) job.progress = "výpis";
     const { offers, log } = await fetchTipsport(cfg);
+    const now = Date.now() / 1000;
+    if (cfg.detail_max > 0 || cfg.detail_max_tennis > 0) {
+      const targets = pickDetails(offers, fair, cfg, now);
+      const det = await fetchDetails(targets, job);
+      log.push(`detail: ${targets.length} zápasů, ${det.length} kurzů`);
+      offers.push(...det);
+    }
     const res = findValue(offers, fair, cfg, Date.now() / 1000);
     return { ...res, log, offers: offers.length, fair_age_min: Math.round((Date.now() / 1000 - fair.generated) / 60) };
+  }
+
+  // sken na pozadí stránky (detail trvá déle než jedno volání); stav v job.status / job.result
+  function startScan(fair, cfg) {
+    const job = { status: "running", progress: "start", t0: Date.now() };
+    scan(fair, cfg, job).then((r) => { job.status = "done"; job.result = r; }, (e) => { job.status = "error"; job.error = String(e); });
+    return job;
   }
 
   const DEFAULT_CFG = {
@@ -336,6 +543,10 @@ const VB = (() => {
     ev_tiers: [{ min_limit: 0, min_ev: 0.03 }], min_ev_low: 0.03, min_ev_props: 0.03,
     max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
+    // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
+    detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30,
+    // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
+    min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
     sports: {
       basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH",
@@ -347,7 +558,8 @@ const VB = (() => {
     },
   };
 
-  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, findValue, kelly, mkey, scan, requiredEv, DEFAULT_CFG };
+  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, findValue, kelly, mkey, scan, startScan,
+    pickDetails, requiredEv, DEFAULT_CFG };
 })();
 
 if (typeof module !== "undefined") module.exports = VB;
