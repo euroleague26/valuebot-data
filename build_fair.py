@@ -56,6 +56,16 @@ def main(out_dir: str = "out"):
         except Exception as e:
             log.append(f"{key}: chyba {str(e)[:60]}")
     snap = pinnacle.build_snapshot(per_sport)
+    # ukázka surových dat pro sporty se závody (ladění formátu)
+    sample = {}
+    for key in OUTRIGHT_SPORTS & set(per_sport):
+        mu, mk = per_sport[key]
+        ids = [m.get("id") for m in mu[:6]]
+        sample[key] = {"n_matchups": len(mu), "n_markets": len(mk),
+                       "types": sorted({str(m.get("type")) for m in mu}),
+                       "matchups": mu[:6], "markets": [r for r in mk if r.get("matchupId") in ids][:6]}
+    with open(os.path.join(out_dir, "sample.json"), "w", encoding="utf-8") as f:
+        json.dump(sample, f, ensure_ascii=False, indent=1)
 
     games = []
     for g in snap.games:
