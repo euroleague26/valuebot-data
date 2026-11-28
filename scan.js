@@ -331,8 +331,9 @@ const VB = (() => {
 
   const DEFAULT_CFG = {
     bankroll_czk: 10000, kelly_fraction: 0.25, max_stake_pct: 0.02, min_stake_czk: 20, stake_rounding_czk: 10,
-    // hranice EV: limit Pinnacle (USD) >= 2000 -> 3 %, >= 500 -> 5 %, jinak 8 %; hráčské sázky 8 %
-    ev_tiers: [{ min_limit: 2000, min_ev: 0.03 }, { min_limit: 500, min_ev: 0.05 }], min_ev_low: 0.08, min_ev_props: 0.08,
+    // hranice EV: Roman chce 3 % všude (28. 11. 2026). Odstupňování podle limitu Pinnacle jde vrátit
+    // např. na [{2000: 0.03}, {500: 0.05}], low 0.08, props 0.08.
+    ev_tiers: [{ min_limit: 0, min_ev: 0.03 }], min_ev_low: 0.03, min_ev_props: 0.03,
     max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
