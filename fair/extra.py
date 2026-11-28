@@ -45,11 +45,20 @@ def smarkets_games(now: float, horizon_h: float = 40, client: Client | None = No
     log = log if log is not None else []
     games = []
     for sport, typ in SM_TYPES.items():
+        evs, url = [], f"{SM}/events/?type={typ}&state=upcoming&limit=50&sort=start_datetime,id"
         try:
-            evs = c.get_json(f"{SM}/events/?type={typ}&state=upcoming&limit=500&sort=start_datetime,id")["events"]
+            for _ in range(12):  # stránkování po 50
+                page = c.get_json(url)
+                evs.extend(page.get("events") or [])
+                nxt = (page.get("pagination") or {}).get("next_page")
+                last = _ts(evs[-1].get("start_datetime")) if evs else None
+                if not nxt or (last and last > now + horizon_h * 3600):
+                    break
+                url = f"{SM}/events/{nxt}" if nxt.startswith("?") else nxt
         except Exception as e:
             log.append(f"smarkets {sport}: {str(e)[:60]}")
-            continue
+            if not evs:
+                continue
         evs = [e for e in evs if (_ts(e.get("start_datetime")) or 0) > now and _ts(e["start_datetime"]) < now + horizon_h * 3600
                and " vs " in (e.get("name") or "")]
         by_event = {}
@@ -123,6 +132,9 @@ def smarkets_games(now: float, horizon_h: float = 40, client: Client | None = No
 KA_SPORT = [(re.compile(r"^KX(NBA|NCAAMB|WNBA|EUROLEAGUE|EUROBASKET|NBL|ACB|BBL|VTB|GBL)"), "basketbal"),
             (re.compile(r"^KX(NHL|DEL|SHL|KHL|AHL|LIIGA|NLA|CZEELH)"), "hokej"),
             (re.compile(r"^KX(ATP|WTA)"), "tenis")]
+# soutěže, které má i Tipsport (zbytek ~430 sérií by byl zbytečný počet dotazů)
+KA_RELEVANT = re.compile(r"NBA|NHL|NCAAMB|EUROLEAGUE|EPL|LALIGA|SERIEA|BUNDESLIGA|LIGUE1|UCL|UEL|UECL|CZE|DEL|ATP|WTA|"
+                         r"EREDIV|PORTUG|SUPERLIG|MLS|EFL|SCOT|BELG|SWISS|AUT|POL|DEN|NOR|SWE|GRE|SPL|SAUDI|KHL|SHL|LIIGA")
 MONTHS = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
 
 
@@ -146,7 +158,7 @@ def kalshi_events(client: Client | None = None, log: list | None = None, max_ser
     log = log if log is not None else []
     try:
         series = [s["ticker"] for s in c.get_json(f"{KA}/series?category=Sports").get("series", [])
-                  if s["ticker"].endswith("GAME") or s["ticker"].endswith("MATCH")]
+                  if (s["ticker"].endswith("GAME") or s["ticker"].endswith("MATCH")) and KA_RELEVANT.search(s["ticker"])]
     except Exception as e:
         log.append(f"kalshi series: {str(e)[:60]}")
         return []
