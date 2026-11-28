@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from fair import extra, kambi, pinnacle
+from fair import extra, kambi, model, pinnacle
 
 # klíč sportu -> možné názvy sportu na Pinnacle (první nalezený vyhrává)
 PIN_SPORTS = {
@@ -65,10 +65,15 @@ def main(out_dir: str = "out"):
                        "types": sorted({str(m.get("type")) for m in mu}),
                        "matchups": mu[:6], "markets": [r for r in mk if r.get("matchupId") in ids][:6]}
     # ukázka struktury trhů (období, góly týmů) pro jeden zápas z každého sportu
-    for key in ("fotbal", "hokej", "basketbal"):
+    for key in ("fotbal", "hokej", "basketbal", "tenis"):
         if key not in per_sport:
             continue
         mu, mk = per_sport[key]
+        units = {}
+        for m in mu:
+            u = (str(m.get("units")), bool(m.get("parentId")), str(m.get("type")))
+            units[str(u)] = units.get(str(u), 0) + 1
+        sample[key + "_units"] = units
         top = [m for m in mu if m.get("type") == "matchup" and not m.get("parentId")]
         cnt = {}
         for r in mk:
@@ -89,9 +94,9 @@ def main(out_dir: str = "out"):
         if g["start_ts"] < now:
             continue
         m = {}
-        for (mk, line), e in g["fair"].items():
-            m[mkey(mk, line)] = {s: [r4(p), e["refs"][s]] for s, p in e["probs"].items()}
-            m[mkey(mk, line)]["_l"] = e.get("limit")  # limit Pinnacle v USD (spolehlivost kurzu)
+        for key, e in g["fair"].items():
+            m[key] = {s: [r4(p), e["refs"][s]] for s, p in e["probs"].items()}
+            m[key]["_l"] = e.get("limit")  # limit Pinnacle v USD (spolehlivost kurzu)
         props = []
         if g["sport"] in PROP_SPORTS:
             for pr in g["props"]:
@@ -118,6 +123,16 @@ def main(out_dir: str = "out"):
         ka = []
         log.append(f"kalshi: chyba {str(e)[:60]}")
     games = extra.merge(games, sm, ka, log)
+
+    # exotické fotbalové trhy z modelu skóre (po sloučení zdrojů)
+    n_model = 0
+    for g in games:
+        if g["s"] == "fotbal":
+            new = model.derive(g)
+            if new:
+                g["m"].update(new)
+                n_model += 1
+    log.append(f"model: exotické trhy pro {n_model} fotbalových zápasů")
 
     kambi_games = {}
     for key in kambi.SPORT_PATH:

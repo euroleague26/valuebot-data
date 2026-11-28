@@ -134,6 +134,58 @@ def classify_special(desc: str, names: list[str]):
     return None
 
 
+# dceřiné zápasy Pinnacle podle jednotek: rohy ve fotbale, gamy v tenisu
+CHILD_PREFIX = {"corners": "c_", "games": "g_"}
+
+
+def skey(prefix: str, market: str, period, line) -> str:
+    """Klíč trhu sdílený se skenerem: 'ml3|', 'total|2.5', 'tth@1|0.5', 'c_total|9.5'."""
+    per = f"@{period}" if period else ""
+    return f"{prefix}{market}{per}|" + ("" if line is None else f"{float(line):g}")
+
+
+def _entries(rows: list, mid, prefix: str, snap) -> dict:
+    """Všechny trhy zápasu (všechna období, alternativní linie, góly týmů) -> férové pravděpodobnosti."""
+    out = {}
+    for r in rows:
+        period = r.get("period")
+        if period is None:
+            continue
+        pr = {p.get("designation"): p for p in _prices(r)}
+        t = r.get("type")
+        try:
+            if t == "moneyline" and "home" in pr and "away" in pr:
+                sels = ["home", "draw", "away"] if "draw" in pr else ["home", "away"]
+                mk, line = ("ml3" if "draw" in pr else "ml2"), None
+            elif t in ("total", "team_total") and "over" in pr and "under" in pr:
+                if pr["over"].get("points") != pr["under"].get("points"):
+                    continue
+                sels, line = ["over", "under"], float(pr["over"]["points"])
+                mk = "total" if t == "total" else ("tth" if r.get("side") == "home" else "tta")
+                if t == "team_total" and r.get("side") not in ("home", "away"):
+                    continue
+            elif t == "spread" and "home" in pr and "away" in pr:
+                hp = pr["home"].get("points")
+                if hp is None or abs(float(hp) + float(pr["away"].get("points", 0))) > 1e-9:
+                    continue
+                sels, mk, line = ["home", "away"], "spread", float(hp)
+            else:
+                continue
+            odds = [pr[x]["dec"] for x in sels]
+            probs = devig_power(odds)
+        except (ValueError, TypeError, KeyError):
+            continue
+        key = skey(prefix, mk, period, line)
+        legacy = not prefix and not period and mk in ("ml2", "ml3", "total", "spread")
+        refs = {}
+        for x, pp in zip(sels, probs):
+            ref = f"m:{mid}:{mk}:{line}:{x}" if legacy else f"m:{mid}:{key}:{x}"
+            refs[x] = ref
+            snap._put(ref, pp)
+        out[key] = {"probs": dict(zip(sels, probs)), "refs": refs, "margin": overround(odds), "limit": _limit(r)}
+    return out
+
+
 def build_snapshot(per_sport: dict[str, tuple[list, list]]) -> Snapshot:
     """per_sport: sport_key -> (matchups, markets)."""
     snap = Snapshot()
@@ -158,45 +210,13 @@ def build_snapshot(per_sport: dict[str, tuple[list, list]]) -> Snapshot:
             g = {"id": m["id"], "sport": sport_key, "league": (m.get("league") or {}).get("name", ""),
                  "home": home, "away": away, "start_ts": ts, "fair": {}, "props": []}
             games[m["id"]] = g
-            for r in rows_by_matchup.get(m["id"], []):
-                if r.get("period") != 0:
-                    continue
-                pr = {p.get("designation"): p for p in _prices(r)}
-                t = r.get("type")
-                try:
-                    if t == "moneyline" and "home" in pr and "away" in pr:
-                        if "draw" in pr:
-                            sels = ["home", "draw", "away"]
-                            key = ("ml3", None)
-                        else:
-                            sels = ["home", "away"]
-                            key = ("ml2", None)
-                        odds = [pr[s]["dec"] for s in sels]
-                    elif t == "total" and "over" in pr and "under" in pr:
-                        if pr["over"].get("points") != pr["under"].get("points"):
-                            continue
-                        sels = ["over", "under"]
-                        key = ("total", float(pr["over"]["points"]))
-                        odds = [pr[s]["dec"] for s in sels]
-                    elif t == "spread" and "home" in pr and "away" in pr:
-                        hp = pr["home"].get("points")
-                        if hp is None or abs(float(hp) + float(pr["away"].get("points", 0))) > 1e-9:
-                            continue
-                        sels = ["home", "away"]
-                        key = ("spread", float(hp))
-                        odds = [pr[s]["dec"] for s in sels]
-                    else:
-                        continue
-                    probs = devig_power(odds)
-                except (ValueError, TypeError, KeyError):
-                    continue
-                refs = {}
-                for s, p in zip(sels, probs):
-                    ref = f"m:{m['id']}:{key[0]}:{key[1]}:{s}"
-                    refs[s] = ref
-                    snap._put(ref, p)
-                g["fair"][key] = {"probs": dict(zip(sels, probs)), "refs": refs, "margin": overround(odds),
-                                  "limit": _limit(r)}
+            g["fair"].update(_entries(rows_by_matchup.get(m["id"], []), m["id"], "", snap))
+
+        # dceřiné zápasy Pinnacle: rohy (units "Corners") -> trhy s předponou c_
+        for m in matchups:
+            pre = CHILD_PREFIX.get(str(m.get("units") or "").lower())
+            if pre and m.get("type") == "matchup" and m.get("parentId") in games:
+                games[m["parentId"]]["fair"].update(_entries(rows_by_matchup.get(m["id"], []), m["id"], pre, snap))
 
         # speciály: props (s rodičovským zápasem) a outrighty (bez)
         for m in matchups:
