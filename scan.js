@@ -221,7 +221,7 @@ const VB = (() => {
     const s = swapped ? FLIP[sel] || sel : sel;
     const l = market === "spread" && swapped ? -line : line;
     const e = game.m[mkey(market, market === "total" || market === "spread" ? l : null)];
-    return e && e[s] ? [e[s][0], e[s][1], e._l ?? null] : null; // [p, ref, limit]
+    return e && e[s] ? [e[s][0], e[s][1], e._l ?? null, e._src || "P"] : null; // [p, ref, limit, zdroje]
   }
 
   function lookupProp(game, kind, player, line, sel, al) {
@@ -269,10 +269,10 @@ const VB = (() => {
       let hit, pinName = `${m.ev.h} - ${m.ev.a}`;
       if (PROPS.has(o.market)) {
         hit = lookupProp(m.ev, o.market, o.player, o.line, o.selection, cfg.aliases);
-        if (hit) pinName += ` / ${hit[3]}`;
+        if (hit) { pinName += ` / ${hit[3]}`; hit = [hit[0], hit[1], hit[2], "P"]; }
       } else hit = lookupMain(m.ev, o.market, o.line, o.selection, m.swapped);
       if (!hit) continue;
-      const [p, ref, limit] = hit;
+      const [p, ref, limit, src] = hit;
       const isProp = PROPS.has(o.market);
       const maxOdds = isProp ? cfg.max_odds_props : cfg.max_odds;
       const maxEv = isProp ? cfg.max_ev_props : cfg.max_ev;
@@ -290,7 +290,7 @@ const VB = (() => {
           if (e && e[s] && o.odds < 1 / e[s]) { kambiFiltered++; continue; }
         }
       }
-      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, stake: kelly(p, o.odds, cfg),
+      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, stake: kelly(p, o.odds, cfg),
         ref, pin_name: pinName, match_score: m.score });
     }
     found.sort((x, y) => y.ev - x.ev);

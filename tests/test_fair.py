@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build_fair
-from fair import pinnacle, kambi
+from fair import pinnacle, kambi, extra
 
 START = time.time() + 3 * 3600
 UTC = datetime.fromtimestamp(START, timezone.utc).isoformat().replace("+00:00", "Z")
@@ -43,7 +43,9 @@ class Build(unittest.TestCase):
         sports = [{"id": 4, "name": "Basketball"}, {"id": 19, "name": "Hockey"}, {"id": 7, "name": "Formula 1"}]
         with mock.patch.object(pinnacle.PinnacleGuest, "sports", lambda self: sports), \
              mock.patch.object(pinnacle.PinnacleGuest, "sport_data", lambda self, sid: DATA[sid]), \
-             mock.patch.object(kambi, "fetch", side_effect=Exception("x")):
+             mock.patch.object(kambi, "fetch", side_effect=Exception("x")), \
+             mock.patch.object(extra, "smarkets_games", return_value=[]), \
+             mock.patch.object(extra, "kalshi_events", return_value=[]):
             d = tempfile.mkdtemp()
             build_fair.main(d)
             fair = json.load(open(os.path.join(d, "fair.json")))

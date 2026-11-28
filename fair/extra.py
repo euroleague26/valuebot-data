@@ -1,0 +1,276 @@
+"""Další zdroje férových pravděpodobností bez přihlášení: burza Smarkets a predikční trh Kalshi.
+
+Používá se jen střed mezi nákupní a prodejní cenou, a to pouze tam, kde je rozpětí úzké
+(<= MAX_SPREAD), jinak je cena příliš nepřesná. Pravděpodobnosti se normalizují na součet 1.
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime, timedelta, timezone
+
+from .http import Client
+from .matching import match_event, name_similarity
+
+MAX_SPREAD = 0.03
+SM = "https://api.smarkets.com/v3"
+KA = "https://api.elections.kalshi.com/trade-api/v2"
+
+SM_TYPES = {"fotbal": "football_match", "tenis": "tennis_match", "basketbal": "basketball_match",
+            "hokej": "ice_hockey_match"}
+
+
+def _ts(s):
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def _chunks(xs, n):
+    for i in range(0, len(xs), n):
+        yield xs[i:i + n]
+
+
+def _normalize(mids: dict) -> dict | None:
+    total = sum(mids.values())
+    if not (0.95 <= total <= 1.05):
+        return None
+    return {k: v / total for k, v in mids.items()}
+
+
+# ---------------------------------------------------------------- Smarkets
+def smarkets_games(now: float, horizon_h: float = 40, client: Client | None = None, log: list | None = None) -> list[dict]:
+    """Zápasy ze Smarkets s férovými pravděpodobnostmi (střed bid/offer, úzké rozpětí)."""
+    c = client or Client({"Accept": "application/json"})
+    log = log if log is not None else []
+    games = []
+    for sport, typ in SM_TYPES.items():
+        try:
+            evs = c.get_json(f"{SM}/events/?type={typ}&state=upcoming&limit=500&sort=start_datetime,id")["events"]
+        except Exception as e:
+            log.append(f"smarkets {sport}: {str(e)[:60]}")
+            continue
+        evs = [e for e in evs if (_ts(e.get("start_datetime")) or 0) > now and _ts(e["start_datetime"]) < now + horizon_h * 3600
+               and " vs " in (e.get("name") or "")]
+        by_event = {}
+        for chunk in _chunks([e["id"] for e in evs], 40):
+            try:
+                mks = c.get_json(f"{SM}/events/{','.join(chunk)}/markets/")["markets"]
+            except Exception as e:
+                log.append(f"smarkets {sport} markets: {str(e)[:60]}")
+                continue
+            for m in mks:
+                mt = (m.get("market_type") or {})
+                name, param = mt.get("name"), mt.get("param")
+                if m.get("state") != "open":
+                    continue
+                if name == "WINNER_3_WAY":
+                    key = ("ml3", None)
+                elif name == "WINNER_2_WAY":
+                    key = ("ml2", None)
+                elif name == "OVER_UNDER" and sport == "fotbal" and param == "2.5":
+                    key = ("total", 2.5)
+                else:
+                    continue
+                by_event.setdefault(m["event_id"], {})[m["id"]] = key
+        mids_all = [mid for d in by_event.values() for mid in d]
+        contracts, quotes = {}, {}
+        for chunk in _chunks(mids_all, 40):
+            try:
+                for ct in c.get_json(f"{SM}/markets/{','.join(chunk)}/contracts/")["contracts"]:
+                    contracts.setdefault(ct["market_id"], []).append(ct)
+                quotes.update(c.get_json(f"{SM}/markets/{','.join(chunk)}/quotes/"))
+            except Exception as e:
+                log.append(f"smarkets {sport} quotes: {str(e)[:60]}")
+        n_ok = 0
+        for e in evs:
+            h, a = e["name"].split(" vs ", 1)
+            g = {"s": sport, "h": h.strip(), "a": a.strip(), "t": _ts(e["start_datetime"]),
+                 "lg": "Smarkets " + "/".join((e.get("full_slug") or "").split("/")[2:4]), "m": {}}
+            for mid, key in by_event.get(e["id"], {}).items():
+                mids, refs = {}, {}
+                for ct in contracts.get(mid, []):
+                    typ_c = (ct.get("contract_type") or {}).get("name")
+                    sel = {"HOME": "home", "AWAY": "away", "DRAW": "draw", "OVER": "over", "UNDER": "under"}.get(typ_c)
+                    q = quotes.get(ct["id"]) or {}
+                    bids = [b["price"] for b in q.get("bids") or []]
+                    offers = [o["price"] for o in q.get("offers") or []]
+                    if not sel or not bids or not offers:
+                        mids = None
+                        break
+                    bid, ask = max(bids) / 10000, min(offers) / 10000
+                    if ask - bid > MAX_SPREAD or ask <= bid:
+                        mids = None
+                        break
+                    mids[sel] = (bid + ask) / 2
+                    refs[sel] = f"s:{ct['id']}"
+                if not mids:
+                    continue
+                want = {"ml3": {"home", "draw", "away"}, "ml2": {"home", "away"}, "total": {"over", "under"}}[key[0]]
+                if set(mids) != want:
+                    continue
+                probs = _normalize(mids)
+                if probs:
+                    g["m"][key] = {"probs": probs, "refs": refs}
+            if g["m"]:
+                games.append(g)
+                n_ok += 1
+        log.append(f"smarkets {sport}: {len(evs)} zápasů, s likvidním trhem {n_ok}")
+    return games
+
+
+# ---------------------------------------------------------------- Kalshi
+KA_SPORT = [(re.compile(r"^KX(NBA|NCAAMB|WNBA|EUROLEAGUE|EUROBASKET|NBL|ACB|BBL|VTB|GBL)"), "basketbal"),
+            (re.compile(r"^KX(NHL|DEL|SHL|KHL|AHL|LIIGA|NLA|CZEELH)"), "hokej"),
+            (re.compile(r"^KX(ATP|WTA)"), "tenis")]
+MONTHS = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
+
+
+def _ka_sport(series: str) -> str:
+    for rx, sport in KA_SPORT:
+        if rx.search(series):
+            return sport
+    return "fotbal"
+
+
+def _ka_date(event_ticker: str):
+    m = re.search(r"-(\d{2})([A-Z]{3})(\d{2})", event_ticker)
+    if not m or m.group(2) not in MONTHS:
+        return None
+    return datetime(2000 + int(m.group(1)), MONTHS[m.group(2)], int(m.group(3)), tzinfo=timezone.utc).timestamp()
+
+
+def kalshi_events(client: Client | None = None, log: list | None = None, max_series: int = 120) -> list[dict]:
+    """Zápasové trhy Kalshi: {sport, title, day_ts, outcomes: {jméno: (p, ref)}} (úzké rozpětí)."""
+    c = client or Client({"Accept": "application/json"})
+    log = log if log is not None else []
+    try:
+        series = [s["ticker"] for s in c.get_json(f"{KA}/series?category=Sports").get("series", [])
+                  if s["ticker"].endswith("GAME") or s["ticker"].endswith("MATCH")]
+    except Exception as e:
+        log.append(f"kalshi series: {str(e)[:60]}")
+        return []
+    events = {}
+    for st in series[:max_series]:
+        try:
+            mks = c.get_json(f"{KA}/markets?status=open&limit=1000&series_ticker={st}").get("markets", [])
+        except Exception:
+            continue
+        for m in mks:
+            events.setdefault(m["event_ticker"], {"series": st, "markets": []})["markets"].append(m)
+    out = []
+    for et, ev in events.items():
+        day = _ka_date(et)
+        mids, refs = {}, {}
+        ok = True
+        for m in ev["markets"]:
+            try:
+                bid, ask = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
+            except ValueError:
+                ok = False
+                break
+            if bid <= 0 or ask <= 0 or ask - bid > MAX_SPREAD:
+                ok = False
+                break
+            name = m.get("yes_sub_title") or m.get("title") or ""
+            mids[name] = (bid + ask) / 2
+            refs[name] = f"k:{m['ticker']}"
+        if not ok or len(mids) < 2 or day is None:
+            continue
+        probs = _normalize(mids)
+        if probs:
+            out.append({"sport": _ka_sport(ev["series"]), "day_ts": day, "event": et,
+                        "outcomes": {n: (p, refs[n]) for n, p in probs.items()}})
+    log.append(f"kalshi: {len(series)} sérií, {len(events)} zápasů, s úzkým rozpětím {len(out)}")
+    return out
+
+
+# ---------------------------------------------------------------- slučování
+def pin_weight(limit) -> float:
+    if limit is None:
+        return 1.0
+    return 3.0 if limit >= 2000 else (2.0 if limit >= 500 else 1.0)
+
+
+W_SMARKETS, W_KALSHI = 2.0, 1.0
+
+
+def merge(games: list[dict], sm_games: list[dict], ka_events: list[dict], log: list) -> list[dict]:
+    """games: hlavní zápasy z Pinnacle ve formátu fair.json (m: key -> {sel: [p, ref], '_l': limit}).
+
+    Upraví pravděpodobnosti na vážený průměr zdrojů a přidá zápasy, které má jen Smarkets.
+    """
+    for g in games:
+        g.setdefault("_srcs", {})  # key -> list of (weight, probs)
+        for key, e in g["m"].items():
+            if key.startswith(("ml2|", "ml3|", "total|")):
+                g["_srcs"][key] = [("P", pin_weight(e.get("_l")), {s: v[0] for s, v in e.items() if not s.startswith("_")})]
+
+    def cands(sport):
+        return [{"home": g["h"], "away": g["a"], "start_ts": g["t"], "g": g} for g in games if g["s"] == sport]
+
+    from_sm = 0
+    added = []
+    for sg in sm_games:
+        m = match_event({"home": sg["h"], "away": sg["a"], "start_ts": sg["t"]}, cands(sg["s"]), 20, 0.62, 0.08)
+        if m:
+            g, swapped = m[0]["g"], m[1]
+            for (mk, line), e in sg["m"].items():
+                key = f"{mk}|" if line is None else f"{mk}|{line:g}"
+                probs = dict(e["probs"])
+                if swapped:
+                    probs = {{"home": "away", "away": "home"}.get(s, s): p for s, p in probs.items()}
+                if key in g["_srcs"]:
+                    g["_srcs"][key].append(("S", W_SMARKETS, probs))
+                    from_sm += 1
+        else:
+            m_ = {}
+            for (mk, line), e in sg["m"].items():
+                key = f"{mk}|" if line is None else f"{mk}|{line:g}"
+                m_[key] = {s: [round(p, 5), e["refs"][s]] for s, p in e["probs"].items()}
+                m_[key]["_l"] = None
+                m_[key]["_src"] = "S"
+            added.append({"s": sg["s"], "h": sg["h"], "a": sg["a"], "t": sg["t"], "lg": sg["lg"], "m": m_, "p": []})
+
+    from_ka = 0
+    for ke in ka_events:
+        names = list(ke["outcomes"])
+        teams = [n for n in names if n.lower() not in ("tie", "draw")]
+        if len(teams) != 2:
+            continue
+        best = None
+        for g in games:
+            if g["s"] != ke["sport"] or not (ke["day_ts"] - 12 * 3600 <= g["t"] <= ke["day_ts"] + 36 * 3600):
+                continue
+            s1 = (name_similarity(teams[0], g["h"]) + name_similarity(teams[1], g["a"])) / 2
+            s2 = (name_similarity(teams[0], g["a"]) + name_similarity(teams[1], g["h"])) / 2
+            sc = max(s1, s2)
+            if sc >= 0.62 and (best is None or sc > best[0]):
+                best = (sc, g, s2 > s1)
+        if not best:
+            continue
+        g, swapped = best[1], best[2]
+        sel_of = {teams[0]: "away" if swapped else "home", teams[1]: "home" if swapped else "away"}
+        probs = {}
+        for n, (p, _) in ke["outcomes"].items():
+            probs["draw" if n.lower() in ("tie", "draw") else sel_of[n]] = p
+        key = "ml3|" if "draw" in probs else "ml2|"
+        if key in g["_srcs"] and set(probs) == set(g["_srcs"][key][0][2]):
+            g["_srcs"][key].append(("K", W_KALSHI, probs))
+            from_ka += 1
+
+    multi = 0
+    for g in games:
+        for key, srcs in g.pop("_srcs").items():
+            if len(srcs) < 2:
+                g["m"][key]["_src"] = "P"
+                continue
+            multi += 1
+            tw = sum(w for _, w, _ in srcs)
+            e = g["m"][key]
+            for s in [k for k in e if not k.startswith("_")]:
+                e[s][0] = round(sum(w * pr[s] for _, w, pr in srcs) / tw, 5)
+            e["_src"] = "+".join(n for n, _, _ in srcs)
+    log.append(f"sloučení: Smarkets doplnil {from_sm} trhů, Kalshi {from_ka}, víc zdrojů má {multi} trhů, "
+               f"jen Smarkets {len(added)} zápasů")
+    return games + added

@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from fair import kambi, pinnacle
+from fair import extra, kambi, pinnacle
 
 # klíč sportu -> možné názvy sportu na Pinnacle (první nalezený vyhrává)
 PIN_SPORTS = {
@@ -89,6 +89,19 @@ def main(out_dir: str = "out"):
             outrights.append({"s": o["sport"], "d": o["desc"], "t": o["start_ts"],
                               "r": {n: [r4(snap.index[ref]), ref] for n, ref in o["runners"].items()}})
 
+    # další zdroje: Smarkets (burza) a Kalshi (predikční trh) – vážený průměr s Pinnacle
+    try:
+        sm = extra.smarkets_games(now, log=log)
+    except Exception as e:
+        sm = []
+        log.append(f"smarkets: chyba {str(e)[:60]}")
+    try:
+        ka = extra.kalshi_events(log=log)
+    except Exception as e:
+        ka = []
+        log.append(f"kalshi: chyba {str(e)[:60]}")
+    games = extra.merge(games, sm, ka, log)
+
     kambi_games = {}
     for key in kambi.SPORT_PATH:
         try:
@@ -104,32 +117,30 @@ def main(out_dir: str = "out"):
     with open(os.path.join(out_dir, "fair.json"), "w", encoding="utf-8") as f:
         json.dump(fair, f, ensure_ascii=False, separators=(",", ":"))
 
-    # closing.json: přepisuje se, dokud událost nezačne; pak zůstane poslední hodnota
+    # closing.json: přepisuje se, dokud událost nezačne; pak zůstane poslední hodnota (pro CLV)
     closing = {}
     prev = os.path.join(out_dir, "closing.json")
     if os.path.exists(prev):
         with open(prev, encoding="utf-8") as f:
             closing = {k: v for k, v in json.load(f).items() if v[1] and v[1] > now - 3 * 86400}
-    start_of = {}
-    for g in snap.games:
-        for e in g["fair"].values():
-            for ref in e["refs"].values():
-                start_of[ref] = g["start_ts"]
-        for pr in g["props"]:
-            for ref in pr["refs"].values():
-                start_of[ref] = g["start_ts"]
-    for o in snap.outrights:
-        if o["sport"] in OUTRIGHT_SPORTS:
-            for ref in o["runners"].values():
-                start_of[ref] = o["start_ts"]
-    for ref, p in snap.index.items():
-        st = start_of.get(ref)
-        if st and st > now:
-            closing[ref] = [r4(p), st]
+    for g in games:
+        if g["t"] <= now:
+            continue
+        for e in g["m"].values():
+            for sel, v in e.items():
+                if not sel.startswith("_"):
+                    closing[v[1]] = [v[0], g["t"]]
+        for pr in g["p"]:
+            for v in pr["o"].values():
+                closing[v[1]] = [v[0], g["t"]]
+    for o in outrights:
+        if o["t"] and o["t"] > now:
+            for v in o["r"].values():
+                closing[v[1]] = [v[0], o["t"]]
     with open(prev, "w", encoding="utf-8") as f:
         json.dump(closing, f, separators=(",", ":"))
 
-    print(f"Pinnacle: {len(games)} zápasů, {sum(len(g['p']) for g in games)} props, "
+    print(f"Celkem: {len(games)} zápasů, {sum(len(g['p']) for g in games)} props, "
           f"{len(outrights)} závodů; Kambi: {sum(len(v) for v in kambi_games.values())} zápasů")
     for line in log:
         print(" -", line)
