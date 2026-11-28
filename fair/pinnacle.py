@@ -88,6 +88,13 @@ class Snapshot:
         self.index[ref] = p
 
 
+def _limit(row) -> float | None:
+    for lim in row.get("limits") or []:
+        if lim.get("type") == "maxRiskStake" and lim.get("amount") is not None:
+            return float(lim["amount"])
+    return None
+
+
 def _prices(row) -> list[dict]:
     out = []
     for pr in row.get("prices") or []:
@@ -188,7 +195,8 @@ def build_snapshot(per_sport: dict[str, tuple[list, list]]) -> Snapshot:
                     ref = f"m:{m['id']}:{key[0]}:{key[1]}:{s}"
                     refs[s] = ref
                     snap._put(ref, p)
-                g["fair"][key] = {"probs": dict(zip(sels, probs)), "refs": refs, "margin": overround(odds)}
+                g["fair"][key] = {"probs": dict(zip(sels, probs)), "refs": refs, "margin": overround(odds),
+                                  "limit": _limit(r)}
 
         # speciály: props (s rodičovským zápasem) a outrighty (bez)
         for m in matchups:
@@ -202,9 +210,11 @@ def build_snapshot(per_sport: dict[str, tuple[list, list]]) -> Snapshot:
             if sum(1 for x in snap.special_samples if x["sport"] == sport_key) < 12:
                 snap.special_samples.append({"sport": sport_key, "matchup": m, "markets": rows[:3]})
             prices = []
+            plimit = None
             for r in rows:
                 if r.get("period", 0) != 0:
                     continue
+                plimit = _limit(r) if plimit is None else plimit
                 for p in _prices(r):
                     name = pid_name.get(p.get("participantId"))
                     if name:
@@ -223,7 +233,7 @@ def build_snapshot(per_sport: dict[str, tuple[list, list]]) -> Snapshot:
                     continue
                 sel_map = {"yes": "yes", "no": "no", "over": "over", "under": "under"}
                 prop = {"kind": "scorer" if kind.startswith("scorer") else kind, "player": player,
-                        "line": None, "probs": {}, "refs": {}}
+                        "line": None, "probs": {}, "refs": {}, "limit": plimit}
                 for (pid, name, dec, pts), p in zip(prices, probs):
                     sel = sel_map.get(name.lower())
                     if kind == "scorer_ou":

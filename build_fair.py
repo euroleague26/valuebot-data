@@ -73,12 +73,12 @@ def main(out_dir: str = "out"):
             continue
         m = {}
         for (mk, line), e in g["fair"].items():
-            m[mkey(mk, line)] = {
-                s: [r4(p), e["refs"][s]] for s, p in e["probs"].items()}
+            m[mkey(mk, line)] = {s: [r4(p), e["refs"][s]] for s, p in e["probs"].items()}
+            m[mkey(mk, line)]["_l"] = e.get("limit")  # limit Pinnacle v USD (spolehlivost kurzu)
         props = []
         if g["sport"] in PROP_SPORTS:
             for pr in g["props"]:
-                props.append({"k": pr["kind"], "pl": pr["player"], "l": pr["line"],
+                props.append({"k": pr["kind"], "pl": pr["player"], "l": pr["line"], "lim": pr.get("limit"),
                               "o": {s: [r4(p), pr["refs"][s]] for s, p in pr["probs"].items()}})
         if m or props:
             games.append({"s": g["sport"], "h": g["home"], "a": g["away"], "t": g["start_ts"],

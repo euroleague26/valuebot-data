@@ -20,7 +20,7 @@ def game(i, h, a):
 
 DATA = {
     4: ([game(100, "Czech Republic", "Belgium")],
-        [{"matchupId": 100, "type": "moneyline", "period": 0,
+        [{"matchupId": 100, "type": "moneyline", "period": 0, "limits": [{"amount": 3000, "type": "maxRiskStake"}],
           "prices": [{"designation": "home", "price": am(1.62)}, {"designation": "away", "price": am(2.38)}]},
          {"matchupId": 100, "type": "total", "period": 0,
           "prices": [{"designation": "over", "price": am(1.95), "points": 160.5},
@@ -50,6 +50,8 @@ class Build(unittest.TestCase):
             closing = json.load(open(os.path.join(d, "closing.json")))
         bb = next(g for g in fair["games"] if g["s"] == "basketbal")
         self.assertEqual(set(bb["m"]), {"ml2|", "total|160.5"})
+        self.assertEqual(bb["m"]["ml2|"]["_l"], 3000.0)
+        self.assertIsNone(bb["m"]["total|160.5"]["_l"])
         hk = next(g for g in fair["games"] if g["s"] == "hokej")
         self.assertEqual(hk["p"][0]["k"], "scorer")
         self.assertEqual(set(hk["p"][0]["o"]), {"yes", "no"})

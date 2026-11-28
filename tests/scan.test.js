@@ -25,18 +25,19 @@ const fair = {
   generated: now,
   games: [
     { s: "basketbal", h: "Czech Republic", a: "Belgium", t: st + 300, lg: "FIBA", m: {
-      "ml2|": { home: [0.6, "r1"], away: [0.4, "r2"] },
-      "spread|-3.5": { home: [0.52, "r3"], away: [0.48, "r4"] } }, p: [] },
+      "ml2|": { home: [0.6, "r1"], away: [0.4, "r2"], _l: 3000 },
+      "spread|-3.5": { home: [0.52, "r3"], away: [0.48, "r4"], _l: 800 } }, p: [] },
     { s: "hokej", h: "Vegas Golden Knights", a: "Montreal Canadiens", t: st, m: {}, p: [
-      { k: "scorer", pl: "Jack Eichel", l: null, o: { yes: [0.425, "p1"], no: [0.575, "p2"] } },
+      { k: "scorer", pl: "Jack Eichel", l: null, lim: 500, o: { yes: [0.425, "p1"], no: [0.575, "p2"] } },
       { k: "scorer", pl: "Mark Stone", l: null, o: { yes: [0.31, "p3"], no: [0.69, "p4"] } }] },
-    { s: "fotbal", h: "Arsenal", a: "Chelsea", t: st, m: { "ml3|": { home: [0.5, "f1"], draw: [0.27, "f2"], away: [0.23, "f3"] } }, p: [] },
+    { s: "fotbal", h: "Arsenal", a: "Chelsea", t: st, m: { "ml3|": { home: [0.5, "f1"], draw: [0.27, "f2"], away: [0.23, "f3"], _l: 10000 } }, p: [] },
   ],
   outrights: [],
   kambi: { fotbal: [{ h: "Arsenal", a: "Chelsea", t: st, m: { "ml3|": { home: 0.45, draw: 0.28, away: 0.27 } } }] },
 };
 const cfg = { min_minutes_to_start: 10, match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08,
-  min_ev: 0.05, max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
+  ev_tiers: [{ min_limit: 2000, min_ev: 0.03 }, { min_limit: 500, min_ev: 0.05 }], min_ev_low: 0.08, min_ev_props: 0.08,
+  max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
   bankroll_czk: 10000, kelly_fraction: 0.25, max_stake_pct: 0.02, min_stake_czk: 20, stake_rounding_czk: 10, aliases: {} };
 let offers = [];
 offers.push(...VB.parseOffers(payload("WINNER_FINAL_DECISION", [tm(1, "Česko", "Belgie", [{ oppsTab: [opp("1", 1.57), opp("2", 2.7)] }])]), "ml2", "WINNER_FINAL_DECISION", "basketbal"));
@@ -87,3 +88,21 @@ r = VB.matchEvent({ home: "Bourges Ž", away: "Villeneuve Ž", start_ts: now2, c
   [ev("Bourges Basket", "ESB Villeneuve d´Ascq", 0, "France - Ligue Féminine de Basketball")], c2);
 assert.ok(r && r.ev.h === "Bourges Basket", "Bourges");
 console.log("OK Féminine");
+
+// 4) odstupňované hranice EV
+assert.strictEqual(VB.requiredEv("ml2", 3000, cfg), 0.03);
+assert.strictEqual(VB.requiredEv("ml2", 800, cfg), 0.05);
+assert.strictEqual(VB.requiredEv("ml2", 200, cfg), 0.08);
+assert.strictEqual(VB.requiredEv("ml2", null, cfg), 0.08);
+assert.strictEqual(VB.requiredEv("scorer", 50000, cfg), 0.08);
+// +4 % projde jen při vysokém limitu
+const f2 = JSON.parse(JSON.stringify(fair));
+const g0 = f2.games[0];
+g0.m["ml2|"] = { home: [0.6, "r1"], away: [0.385, "r2"], _l: 3000 };   // Belgie 2.70 -> EV +3.95 %
+let tips = VB.findValue(offers, f2, cfg, now).tips.filter(t => t.market === "ml2");
+assert.strictEqual(tips.length, 1, "vysoký limit, +4 %");
+assert.strictEqual(tips[0].min_ev, 0.03);
+g0.m["ml2|"]._l = 300;
+tips = VB.findValue(offers, f2, cfg, now).tips.filter(t => t.market === "ml2");
+assert.strictEqual(tips.length, 0, "nízký limit, +4 %");
+console.log("OK hranice EV");

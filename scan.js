@@ -221,7 +221,7 @@ const VB = (() => {
     const s = swapped ? FLIP[sel] || sel : sel;
     const l = market === "spread" && swapped ? -line : line;
     const e = game.m[mkey(market, market === "total" || market === "spread" ? l : null)];
-    return e && e[s] ? e[s] : null; // [p, ref]
+    return e && e[s] ? [e[s][0], e[s][1], e._l ?? null] : null; // [p, ref, limit]
   }
 
   function lookupProp(game, kind, player, line, sel, al) {
@@ -235,7 +235,14 @@ const VB = (() => {
     }
     if (!best || best[0] < 0.85 || best[0] - second < 0.05) return null;
     const o = best[1].o[sel];
-    return o ? [o[0], o[1], best[1].pl] : null;
+    return o ? [o[0], o[1], best[1].lim ?? null, best[1].pl] : null;
+  }
+
+  // Hranice EV podle spolehlivosti férového kurzu: čím vyšší limit Pinnacle, tím přesnější kurz.
+  function requiredEv(market, limit, cfg) {
+    if (PROPS.has(market)) return cfg.min_ev_props;
+    for (const tier of cfg.ev_tiers) if (limit !== null && limit !== undefined && limit >= tier.min_limit) return tier.min_ev;
+    return cfg.min_ev_low;
   }
 
   function kelly(p, odds, cfg) {
@@ -262,15 +269,16 @@ const VB = (() => {
       let hit, pinName = `${m.ev.h} - ${m.ev.a}`;
       if (PROPS.has(o.market)) {
         hit = lookupProp(m.ev, o.market, o.player, o.line, o.selection, cfg.aliases);
-        if (hit) pinName += ` / ${hit[2]}`;
+        if (hit) pinName += ` / ${hit[3]}`;
       } else hit = lookupMain(m.ev, o.market, o.line, o.selection, m.swapped);
       if (!hit) continue;
-      const [p, ref] = hit;
+      const [p, ref, limit] = hit;
       const isProp = PROPS.has(o.market);
       const maxOdds = isProp ? cfg.max_odds_props : cfg.max_odds;
       const maxEv = isProp ? cfg.max_ev_props : cfg.max_ev;
       const ev = p * o.odds - 1;
-      if (ev < cfg.min_ev || ev > maxEv || o.odds < cfg.min_odds || o.odds > maxOdds) continue;
+      const minEv = requiredEv(o.market, limit, cfg);
+      if (ev < minEv || ev > maxEv || o.odds < cfg.min_odds || o.odds > maxOdds) continue;
       // kontrolní filtr Kambi (jen hlavní trhy, kde ho máme)
       const kg = (fair.kambi || {})[o.sport];
       if (kg && kg.length && ["ml2", "ml3", "total"].includes(o.market)) {
@@ -282,7 +290,8 @@ const VB = (() => {
           if (e && e[s] && o.odds < 1 / e[s]) { kambiFiltered++; continue; }
         }
       }
-      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, stake: kelly(p, o.odds, cfg), ref, pin_name: pinName, match_score: m.score });
+      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, stake: kelly(p, o.odds, cfg),
+        ref, pin_name: pinName, match_score: m.score });
     }
     found.sort((x, y) => y.ev - x.ev);
     return { tips: found, unmatched: Object.keys(unmatched), kambiFiltered };
@@ -322,7 +331,9 @@ const VB = (() => {
 
   const DEFAULT_CFG = {
     bankroll_czk: 10000, kelly_fraction: 0.25, max_stake_pct: 0.02, min_stake_czk: 20, stake_rounding_czk: 10,
-    min_ev: 0.05, max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
+    // hranice EV: limit Pinnacle (USD) >= 2000 -> 3 %, >= 500 -> 5 %, jinak 8 %; hráčské sázky 8 %
+    ev_tiers: [{ min_limit: 2000, min_ev: 0.03 }, { min_limit: 500, min_ev: 0.05 }], min_ev_low: 0.08, min_ev_props: 0.08,
+    max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
     sports: {
@@ -335,7 +346,7 @@ const VB = (() => {
     },
   };
 
-  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, findValue, kelly, mkey, scan, DEFAULT_CFG };
+  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, findValue, kelly, mkey, scan, requiredEv, DEFAULT_CFG };
 })();
 
 if (typeof module !== "undefined") module.exports = VB;
