@@ -1,0 +1,129 @@
+"""Stáhne Pinnacle (guest API) a Kambi, odečte marži a uloží férové pravděpodobnosti.
+
+Výstup (větev `data`, jeden commit bez historie):
+  fair.json     aktuální férové pravděpodobnosti pro skener v prohlížeči
+  closing.json  poslední známá férová pravděpodobnost před začátkem (pro CLV), 3 dny zpět
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+
+from fair import kambi, pinnacle
+
+# klíč sportu -> možné názvy sportu na Pinnacle (první nalezený vyhrává)
+PIN_SPORTS = {
+    "basketbal": ["Basketball"],
+    "hokej": ["Hockey"],
+    "fotbal": ["Soccer"],
+    "tenis": ["Tennis"],
+    "šipky": ["Darts"],
+    "alpské lyžování": ["Alpine Skiing"],
+    "skoky na lyžích": ["Ski Jumping"],
+    "biatlon": ["Biathlon"],
+    "běh na lyžích": ["Cross Country"],
+    "f1": ["Formula 1", "Formula One", "Auto Racing", "Motorsport"],
+}
+OUTRIGHT_SPORTS = {"alpské lyžování", "skoky na lyžích", "biatlon", "běh na lyžích", "f1"}
+PROP_SPORTS = {"basketbal", "hokej", "fotbal"}
+
+
+def r4(x):
+    return round(x, 5)
+
+
+def mkey(market: str, line) -> str:
+    """Klíč trhu sdílený se skenerem v JS: 'ml2|', 'total|160.5', 'spread|-3.5'."""
+    return f"{market}|" if line is None else f"{market}|{line:g}"
+
+
+def main(out_dir: str = "out"):
+    os.makedirs(out_dir, exist_ok=True)
+    now = time.time()
+    pg = pinnacle.PinnacleGuest()
+    sports = pg.sports()
+    per_sport, log = {}, []
+    for key, names in PIN_SPORTS.items():
+        sid = next((pinnacle.find_sport_id(sports, n) for n in names
+                    if pinnacle.find_sport_id(sports, n) is not None), None)
+        if sid is None:
+            log.append(f"{key}: na Pinnacle teď není")
+            continue
+        try:
+            per_sport[key] = pg.sport_data(sid)
+        except Exception as e:
+            log.append(f"{key}: chyba {str(e)[:60]}")
+    snap = pinnacle.build_snapshot(per_sport)
+
+    games = []
+    for g in snap.games:
+        if g["start_ts"] < now:
+            continue
+        m = {}
+        for (mk, line), e in g["fair"].items():
+            m[mkey(mk, line)] = {
+                s: [r4(p), e["refs"][s]] for s, p in e["probs"].items()}
+        props = []
+        if g["sport"] in PROP_SPORTS:
+            for pr in g["props"]:
+                props.append({"k": pr["kind"], "pl": pr["player"], "l": pr["line"],
+                              "o": {s: [r4(p), pr["refs"][s]] for s, p in pr["probs"].items()}})
+        if m or props:
+            games.append({"s": g["sport"], "h": g["home"], "a": g["away"], "t": g["start_ts"],
+                          "lg": g["league"], "m": m, "p": props})
+    outrights = []
+    for o in snap.outrights:
+        if o["sport"] in OUTRIGHT_SPORTS:
+            outrights.append({"s": o["sport"], "d": o["desc"], "t": o["start_ts"],
+                              "r": {n: [r4(snap.index[ref]), ref] for n, ref in o["runners"].items()}})
+
+    kambi_games = {}
+    for key in kambi.SPORT_PATH:
+        try:
+            payload = kambi.fetch(key)
+            kambi_games[key] = [{"h": g["home"], "a": g["away"], "t": g["start_ts"],
+                                 "m": {mkey(mk, line): {s: r4(p) for s, p in probs.items()}
+                                       for (mk, line), probs in g["fair"].items()}}
+                                for g in kambi.build(payload, key) if g["start_ts"] > now]
+        except Exception as e:
+            log.append(f"kambi {key}: nedostupné ({str(e)[:60]})")
+
+    fair = {"generated": now, "games": games, "outrights": outrights, "kambi": kambi_games, "log": log}
+    with open(os.path.join(out_dir, "fair.json"), "w", encoding="utf-8") as f:
+        json.dump(fair, f, ensure_ascii=False, separators=(",", ":"))
+
+    # closing.json: přepisuje se, dokud událost nezačne; pak zůstane poslední hodnota
+    closing = {}
+    prev = os.path.join(out_dir, "closing.json")
+    if os.path.exists(prev):
+        with open(prev, encoding="utf-8") as f:
+            closing = {k: v for k, v in json.load(f).items() if v[1] and v[1] > now - 3 * 86400}
+    start_of = {}
+    for g in snap.games:
+        for e in g["fair"].values():
+            for ref in e["refs"].values():
+                start_of[ref] = g["start_ts"]
+        for pr in g["props"]:
+            for ref in pr["refs"].values():
+                start_of[ref] = g["start_ts"]
+    for o in snap.outrights:
+        if o["sport"] in OUTRIGHT_SPORTS:
+            for ref in o["runners"].values():
+                start_of[ref] = o["start_ts"]
+    for ref, p in snap.index.items():
+        st = start_of.get(ref)
+        if st and st > now:
+            closing[ref] = [r4(p), st]
+    with open(prev, "w", encoding="utf-8") as f:
+        json.dump(closing, f, separators=(",", ":"))
+
+    print(f"Pinnacle: {len(games)} zápasů, {sum(len(g['p']) for g in games)} props, "
+          f"{len(outrights)} závodů; Kambi: {sum(len(v) for v in kambi_games.values())} zápasů")
+    for line in log:
+        print(" -", line)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "out")
