@@ -492,9 +492,15 @@ const VB = (() => {
     }
     const all = [...seen.values()].filter((x) => x && x.n > 3);
     all.sort((a, b) => b.lim - a.lim || b.n - a.n);
-    const ten = all.filter((x) => x.base.sport === "tenis").slice(0, cfg.detail_max_tennis);
-    const rest = all.filter((x) => x.base.sport !== "tenis").slice(0, cfg.detail_max);
-    return [...rest, ...ten];
+    // kvóta na sport, ať fotbal (nejvyšší limity) nevytlačí hokej, basket a tenis
+    const quota = cfg.detail_quota || {}, used = {}, out = [];
+    for (const x of all) {
+      const sp = x.base.sport, q = sp === "tenis" ? cfg.detail_max_tennis : quota[sp] ?? cfg.detail_max;
+      if ((used[sp] || 0) >= q) continue;
+      used[sp] = (used[sp] || 0) + 1;
+      out.push(x);
+    }
+    return out;
   }
 
   async function fetchDetails(targets, job) {
@@ -544,7 +550,7 @@ const VB = (() => {
     max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
-    detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30,
+    detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 30, hokej: 20, basketbal: 15, "šipky": 5 },
     // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
     min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
