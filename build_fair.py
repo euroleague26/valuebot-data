@@ -121,10 +121,11 @@ def main(out_dir: str = "out"):
         except ValueError:
             hist = {}
     new_moves = moves.update_and_detect(hist, games, now)
+    send = moves.should_alert(hist, new_moves, now)
     with open(hist_path, "w", encoding="utf-8") as f:
         json.dump(hist, f, separators=(",", ":"))
-    log.append(f"pohyby: {len(new_moves)} nových, sleduji {len(hist.get('p', {}))} výběrů")
-    alert = moves.alert_text(new_moves, now) if new_moves else None
+    log.append(f"pohyby: {len(new_moves)} nových, upozornění {'ano' if send else 'ne'}, sleduji {len(hist.get('p', {}))} výběrů")
+    alert = moves.alert_text(new_moves, now) if send else None
     if os.environ.get("VB_TEST_ALERT"):
         alert = "Zkušební upozornění valuebotu – takhle ti přijde signál „teď skenuj“.\n\n" + (alert or "(teď žádný pohyb)")
     if alert:

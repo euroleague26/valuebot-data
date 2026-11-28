@@ -50,5 +50,23 @@ class Moves(unittest.TestCase):
         self.assertIn("celkem více než 5.5 (základní doba)", moves.describe(m))
 
 
+class Dedupe(unittest.TestCase):
+    def test_alt_lines_and_cooldown(self):
+        def g(shift):
+            m = {f"total|{l}": {"over": [p + shift, f"r{l}o"], "under": [1 - p - shift, f"r{l}u"], "_l": 1000}
+                 for l, p in ((150.5, 0.6), (155.5, 0.45), (160.5, 0.3))}
+            return [{"s": "basketbal", "h": "A", "a": "B", "t": 10_000, "m": m}]
+        h = {}
+        moves.update_and_detect(h, g(0), 0)
+        mv = moves.update_and_detect(h, g(0.08), 900)
+        self.assertEqual(len(mv), 1)
+        self.assertEqual(mv[0]["key"], "total|155.5")
+        self.assertTrue(moves.should_alert(h, mv, 900))
+        weak = [{**mv[0], "p0": 0.5, "p": 0.54}]
+        self.assertFalse(moves.should_alert(h, weak, 1800))        # do 45 min jen silný pohyb
+        self.assertTrue(moves.should_alert(h, [{**mv[0], "p0": 0.4, "p": 0.5}], 1800))
+        self.assertTrue(moves.should_alert(h, weak, 900 + 46 * 60 + 900))
+
+
 if __name__ == "__main__":
     unittest.main()

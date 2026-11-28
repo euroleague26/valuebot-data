@@ -15,6 +15,7 @@ KEEP = 3 * 3600
 MIN_DP = 0.02            # pravděpodobnost výběru vzrostla aspoň o 2 p. b. ...
 MIN_REL = 0.07           # ... a aspoň o 7 % relativně (kurz 2.00 -> 1.87); to přebije marži Tipsportu
 REALERT = 3 * 3600
+COOLDOWN = 45 * 60
 
 
 def _iter(games, now):
@@ -65,8 +66,27 @@ def update_and_detect(hist: dict, games: list, now: float) -> list[dict]:
     for ref in list(alerted):
         if alerted[ref][0] < now - KEEP:
             del alerted[ref]
-    moves.sort(key=lambda m: -(m["p"] / m["p0"]))
+    # jedna zpráva na zápas a typ trhu: z alternativních linií jen ta nejbližší hlavní (p ~ 0.5)
+    best = {}
+    for m in moves:
+        fam = m["key"].split("|")[0]
+        k = (m["h"], m["a"], m["t"], fam, m["sel"] if fam.startswith(("total", "tth", "tta")) else "")
+        if k not in best or abs(m["p"] - 0.5) < abs(best[k]["p"] - 0.5):
+            best[k] = m
+    moves = sorted(best.values(), key=lambda m: -(m["p"] / m["p0"]))
     return moves
+
+
+def should_alert(hist: dict, moves: list, now: float) -> bool:
+    """Nanejvýš jedno upozornění za 45 min, pokud nepřijde výrazně silnější pohyb (kurz o 15 % a víc)."""
+    if not moves:
+        return False
+    last = hist.get("last_alert", 0)
+    strong = max(m["p"] / m["p0"] for m in moves) >= 1.15
+    if now - last >= COOLDOWN or strong:
+        hist["last_alert"] = int(now)
+        return True
+    return False
 
 
 SEL_CZ = {"home": "domácí", "away": "hosté", "draw": "remíza", "over": "více", "under": "méně"}
@@ -82,7 +102,7 @@ def describe(m: dict) -> str:
         what = f"vítěz: {team}" if team else "remíza"
     elif mk == "spread":
         ln = float(line) if m["sel"] == "home" else -float(line)
-        what = f"handicap {team} {ln:+g}"
+        what = f"handicap {team} {ln:+g}" if ln else f"{team} bez remízy (handicap 0)"
     elif mk == "total":
         what = f"celkem {SEL_CZ[m['sel']]} než {line}"
     else:
