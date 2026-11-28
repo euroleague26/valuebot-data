@@ -466,12 +466,17 @@ const VB = (() => {
     const tree = await (await fetch("/rest/offer/v6/sports?fromResults=false&withLive=false&mySelectionWithLiveMatches=false")).json();
     const ids = {};
     (function walk(n) { if (n.type === "SUPERSPORT") ids[n.title] = n.id; (n.children || []).forEach(walk); })(tree.data || {});
-    const offers = [], log = [];
+    const offers = [], log = [], jobs = [];
     const now = Date.now();
     for (const [key, s] of Object.entries(cfg.sports)) {
       const id = ids[s.tipsport];
       if (id === undefined) { log.push(`${key}: na Tipsportu teď není`); continue; }
-      for (const [market, view] of Object.entries(s.markets)) {
+      for (const [market, view] of Object.entries(s.markets)) jobs.push({ key, id, market, view });
+    }
+    let i = 0;
+    const worker = async () => {
+      while (i < jobs.length) {
+        const { key, id, market, view } = jobs[i++];
         const hours = PROPS.has(market) ? cfg.hours_ahead_props : cfg.hours_ahead;
         const body = { results: false, highlightAnyTime: false, limit: 500, order: "DATESTART", dateFrom: now,
           dateTo: now + hours * 3600e3, type: "SUPERSPORT", id, matchViewFilters: [{ matchView: view, id: { superSportId: id } }], withLive: false };
@@ -484,7 +489,8 @@ const VB = (() => {
         } catch (e) { log.push(`${key}/${market}: chyba ${e}`); }
         await new Promise((res) => setTimeout(res, 200));
       }
-    }
+    };
+    await Promise.all(Array.from({ length: Math.max(1, cfg.list_concurrency || 1) }, worker));
     return { offers, log };
   }
 
@@ -567,7 +573,7 @@ const VB = (() => {
     max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
-    one_per_match: true, detail_concurrency: 4,
+    one_per_match: true, detail_concurrency: 5, list_concurrency: 3,
     detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 30, hokej: 20, basketbal: 15, "šipky": 5 },
     // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
     min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,
