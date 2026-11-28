@@ -482,7 +482,7 @@ const VB = (() => {
           log.push(`${key}/${market}: ${got.length}`);
           offers.push(...got);
         } catch (e) { log.push(`${key}/${market}: chyba ${e}`); }
-        await new Promise((res) => setTimeout(res, 400));
+        await new Promise((res) => setTimeout(res, 200));
       }
     }
     return { offers, log };
@@ -516,21 +516,25 @@ const VB = (() => {
     return out;
   }
 
-  async function fetchDetails(targets, job) {
+  async function fetchDetails(targets, job, conc = 4) {
     const out = [];
-    let i = 0;
-    for (const t of targets) {
-      i++;
-      if (job) job.progress = `detail ${i}/${targets.length}`;
-      try {
-        const r = await fetch(`/rest/offer/v3/matches/${t.base.match_id}?fromResults=false&ticketBuilderId=1`);
-        if (r.ok) {
-          const d = await r.json();
-          if (d.match && !d.match.inLive) out.push(...parseDetail(d.match, t.base));
-        }
-      } catch (e) { /* jeden zápas nevadí */ }
-      await new Promise((res) => setTimeout(res, 250));
-    }
+    let i = 0, done = 0;
+    const worker = async () => {
+      while (i < targets.length) {
+        const t = targets[i++];
+        try {
+          const r = await fetch(`/rest/offer/v3/matches/${t.base.match_id}?fromResults=false&ticketBuilderId=1`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d.match && !d.match.inLive) out.push(...parseDetail(d.match, t.base));
+          }
+        } catch (e) { /* jeden zápas nevadí */ }
+        done++;
+        if (job) job.progress = `detail ${done}/${targets.length}`;
+        await new Promise((res) => setTimeout(res, 150));
+      }
+    };
+    await Promise.all(Array.from({ length: Math.max(1, conc) }, worker));
     return out;
   }
 
@@ -540,7 +544,7 @@ const VB = (() => {
     const now = Date.now() / 1000;
     if (cfg.detail_max > 0 || cfg.detail_max_tennis > 0) {
       const targets = pickDetails(offers, fair, cfg, now);
-      const det = await fetchDetails(targets, job);
+      const det = await fetchDetails(targets, job, cfg.detail_concurrency);
       log.push(`detail: ${targets.length} zápasů, ${det.length} kurzů`);
       offers.push(...det);
     }
@@ -563,7 +567,7 @@ const VB = (() => {
     max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
-    one_per_match: true,
+    one_per_match: true, detail_concurrency: 4,
     detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 30, hokej: 20, basketbal: 15, "šipky": 5 },
     // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
     min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,
