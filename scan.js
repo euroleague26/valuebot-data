@@ -442,11 +442,24 @@ const VB = (() => {
           if (e && e[s] && o.odds < 1 / e[s]) { kambiFiltered++; continue; }
         }
       }
-      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : undefined),
+      const [ek, es] = String(fkey).split("#");
+      const mv = es !== undefined && m.ev.m[ek] && m.ev.m[ek]._mv ? m.ev.m[ek]._mv[es] ?? null : null;
+      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, mv, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : undefined),
         ref, pin_name: pinName, match_score: m.score });
     }
     found.sort((x, y) => y.ev - x.ev);
-    return { tips: found, unmatched: Object.keys(unmatched), kambiFiltered };
+    // jeden tip na zápas: trhy jednoho zápasu spolu souvisí (výsledek, handicap, góly) -> jen ten nejlepší
+    let tips = found;
+    if (cfg.one_per_match) {
+      const best = new Map();
+      for (const t of found) {
+        const b = best.get(t.match_id);
+        if (!b) best.set(t.match_id, { ...t, also: [] });
+        else b.also.push(`${t.label || t.market + " " + t.selection + (t.line ?? "")} @${t.odds} (+${(t.ev * 100).toFixed(1)} %)`);
+      }
+      tips = [...best.values()];
+    }
+    return { tips, all: found, unmatched: Object.keys(unmatched), kambiFiltered };
   }
 
   async function fetchTipsport(cfg) {
@@ -550,6 +563,7 @@ const VB = (() => {
     max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
+    one_per_match: true,
     detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 30, hokej: 20, basketbal: 15, "šipky": 5 },
     // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
     min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,

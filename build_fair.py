@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from fair import extra, kambi, model, pinnacle
+from fair import extra, kambi, model, moves, pinnacle
 
 # klíč sportu -> možné názvy sportu na Pinnacle (první nalezený vyhrává)
 PIN_SPORTS = {
@@ -111,6 +111,26 @@ def main(out_dir: str = "out"):
             outrights.append({"s": o["sport"], "d": o["desc"], "t": o["start_ts"],
                               "r": {n: [r4(snap.index[ref]), ref] for n, ref in o["runners"].items()}})
 
+    # pohyby kurzů Pinnacle (před sloučením s dalšími zdroji)
+    hist_path = os.path.join(out_dir, "history.json")
+    hist = {}
+    if os.path.exists(hist_path):
+        try:
+            with open(hist_path, encoding="utf-8") as f:
+                hist = json.load(f)
+        except ValueError:
+            hist = {}
+    new_moves = moves.update_and_detect(hist, games, now)
+    with open(hist_path, "w", encoding="utf-8") as f:
+        json.dump(hist, f, separators=(",", ":"))
+    log.append(f"pohyby: {len(new_moves)} nových, sleduji {len(hist.get('p', {}))} výběrů")
+    alert = moves.alert_text(new_moves, now) if new_moves else None
+    if os.environ.get("VB_TEST_ALERT"):
+        alert = "Zkušební upozornění valuebotu – takhle ti přijde signál „teď skenuj“.\n\n" + (alert or "(teď žádný pohyb)")
+    if alert:
+        with open(os.path.join(out_dir, "alert.txt"), "w", encoding="utf-8") as f:
+            f.write(alert)
+
     # další zdroje: Smarkets (burza) a Kalshi (predikční trh) – vážený průměr s Pinnacle
     try:
         sm = extra.smarkets_games(now, log=log)
@@ -145,7 +165,7 @@ def main(out_dir: str = "out"):
         except Exception as e:
             log.append(f"kambi {key}: nedostupné ({str(e)[:60]})")
 
-    fair = {"generated": now, "games": games, "outrights": outrights, "kambi": kambi_games, "log": log}
+    fair = {"generated": now, "games": games, "outrights": outrights, "kambi": kambi_games, "log": log, "moves": new_moves}
     with open(os.path.join(out_dir, "fair.json"), "w", encoding="utf-8") as f:
         json.dump(fair, f, ensure_ascii=False, separators=(",", ":"))
 

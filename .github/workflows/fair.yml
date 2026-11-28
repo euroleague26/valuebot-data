@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/15 6-22 * * *"   # 7:00–23:45 pražského času (zimní čas)
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Poslat zkušební upozornění"
+        type: boolean
+        default: false
 
 concurrency:
   group: fair
@@ -11,11 +16,12 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
 
@@ -23,13 +29,36 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Předchozí closing.json
+      - name: Předchozí closing.json a historie kurzů
         run: |
           mkdir -p out
           git fetch -q --depth=1 origin data && git show origin/data:closing.json > out/closing.json || echo "zatím žádná data"
+          git show origin/data:history.json > out/history.json 2>/dev/null || rm -f out/history.json
 
       - name: Férové kurzy
+        env:
+          VB_TEST_ALERT: ${{ inputs.test_alert && '1' || '' }}
         run: python build_fair.py out
+
+      - name: Upozornění na pohyb kurzů
+        if: hashFiles('out/alert.txt') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cat out/alert.txt
+          if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
+            curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "text@out/alert.txt"
+          else
+            gh label create pohyb -R "$GITHUB_REPOSITORY" --color F9D0C4 --description "Pohyb kurzů – teď skenuj" 2>/dev/null || true
+            for n in $(gh issue list -R "$GITHUB_REPOSITORY" --label pohyb --state open --json number -q '.[].number'); do
+              gh issue close "$n" -R "$GITHUB_REPOSITORY" >/dev/null || true
+            done
+            gh issue create -R "$GITHUB_REPOSITORY" --label pohyb \
+              --title "Teď skenuj – pohyb kurzů $(TZ=Europe/Prague date +%H:%M)" --body-file out/alert.txt
+          fi
 
       - name: Publikovat do větve data (bez historie)
         env:
@@ -39,6 +68,6 @@ jobs:
           git init -q -b data
           git config user.name "fair-bot"
           git config user.email "fair-bot@users.noreply.github.com"
-          git add fair.json closing.json sample.json
+          git add fair.json closing.json sample.json history.json
           git commit -q -m "fair $(date -u +%Y-%m-%dT%H:%M)"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data

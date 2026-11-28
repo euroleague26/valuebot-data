@@ -197,3 +197,13 @@ assert.deepStrictEqual(VB.swapKey("g_spread|-3.5", "home"), ["g_spread|3.5", "aw
 assert.deepStrictEqual(VB.swapKey("cs|", "2:0"), ["cs|", "0:2"]);
 assert.deepStrictEqual(VB.swapKey("dc@6|", "1x"), ["dc@6|", "x2"]);
 console.log("OK detail tenis");
+
+// 6) jeden tip na zápas + příznak pohybu
+hfair.games[0].m["tth@6|2.5"]._mv = { over: 0.04 };
+const one = VB.findValue(hp, hfair, { ...cfgD, one_per_match: true }, now);
+assert.strictEqual(one.tips.length, 1);
+assert.strictEqual(one.tips[0].odds, 2.4);
+assert.strictEqual(one.tips[0].mv, 0.04);
+assert.strictEqual(one.tips[0].also.length, 1);
+assert.strictEqual(one.all.length, 2);
+console.log("OK jeden tip na zápas");
