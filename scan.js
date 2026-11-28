@@ -104,7 +104,7 @@ const VB = (() => {
     return swapped > straight + 0.15 ? [swapped, true] : [straight, false];
   }
 
-  const WOMEN_TS = /(^|\s)ž(\s|$)|\(ž\)|ženy/i, WOMEN_PIN = /\(w\)|women|female|\bw$/i;
+  const WOMEN_TS = /(^|\s)ž(\s|$)|\(ž\)|ženy/i, WOMEN_PIN = /\(w\)|women|female|f[ée]minin|femenin|femminil|damen|frauen|kvinn|naiset|\bw$/i;
   const isWomen = (name, re) => re.test(name || "");
 
   function matchEvent(t, cands, cfg) {
@@ -113,7 +113,7 @@ const VB = (() => {
     for (const ev of cands) {
       if (Math.abs(ev.t - t.start_ts) > cfg.match_time_tolerance_min * 60) continue;
       if (ev.lg !== undefined || ev.h) { // ženy se párují jen se ženami (Pinnacle: „Women“ v lize)
-        const pw = isWomen(ev.h, WOMEN_PIN) || isWomen(ev.a, WOMEN_PIN) || /women/i.test(ev.lg || "");
+        const pw = isWomen(ev.h, WOMEN_PIN) || isWomen(ev.a, WOMEN_PIN) || WOMEN_PIN.test(ev.lg || "");
         if (pw !== tw) continue;
       }
       const [score, sw] = pairScore(t.home, t.away, ev.h, ev.a, cfg.aliases);

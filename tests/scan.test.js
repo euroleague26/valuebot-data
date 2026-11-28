@@ -83,3 +83,7 @@ r = VB.matchEvent({ home: "Žabiny Brno Ž", away: "USK Praha Ž", start_ts: now
   [ev("BK Zabiny Brno", "ZVVZ USK Prague", 0, "Czech Republic - ZBL Women")], c2);
 assert.ok(r && r.ev.h === "BK Zabiny Brno", "Žabiny");
 console.log("OK ženy");
+r = VB.matchEvent({ home: "Bourges Ž", away: "Villeneuve Ž", start_ts: now2, competition: "Francouzská liga, Basketbal - ženy" },
+  [ev("Bourges Basket", "ESB Villeneuve d´Ascq", 0, "France - Ligue Féminine de Basketball")], c2);
+assert.ok(r && r.ev.h === "Bourges Basket", "Bourges");
+console.log("OK Féminine");
