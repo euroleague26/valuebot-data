@@ -64,6 +64,23 @@ def main(out_dir: str = "out"):
         sample[key] = {"n_matchups": len(mu), "n_markets": len(mk),
                        "types": sorted({str(m.get("type")) for m in mu}),
                        "matchups": mu[:6], "markets": [r for r in mk if r.get("matchupId") in ids][:6]}
+    # ukázka struktury trhů (období, góly týmů) pro jeden zápas z každého sportu
+    for key in ("fotbal", "hokej", "basketbal"):
+        if key not in per_sport:
+            continue
+        mu, mk = per_sport[key]
+        top = [m for m in mu if m.get("type") == "matchup" and not m.get("parentId")]
+        cnt = {}
+        for r in mk:
+            cnt[r.get("matchupId")] = cnt.get(r.get("matchupId"), 0) + 1
+        top.sort(key=lambda m: -cnt.get(m.get("id"), 0))
+        if top:
+            mid = top[0]["id"]
+            rows = [r for r in mk if r.get("matchupId") == mid]
+            sample[key + "_markets"] = {"game": [p.get("name") for p in top[0].get("participants", [])],
+                "summary": sorted({(r.get("type"), r.get("period"), r.get("side"), bool(r.get("isAlternate"))) for r in rows}, key=str),
+                "team_total_rows": [r for r in rows if r.get("type") == "team_total"][:3],
+                "period1_rows": [r for r in rows if r.get("period") == 1][:4]}
     with open(os.path.join(out_dir, "sample.json"), "w", encoding="utf-8") as f:
         json.dump(sample, f, ensure_ascii=False, indent=1)
 
