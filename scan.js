@@ -452,12 +452,14 @@ const VB = (() => {
     let tips = found;
     if (cfg.one_per_match) {
       const best = new Map();
-      for (const t of found) {
+      // vratná linie (-1, 2.0 …) vrací při přesném výsledku vklad -> skutečný zisk na sázku je menší, řadí se níž
+      const rank = (t) => (t.push ? t.ev * 0.8 : t.ev);
+      for (const t of [...found].sort((x, y) => rank(y) - rank(x))) {
         const b = best.get(t.match_id);
         if (!b) best.set(t.match_id, { ...t, also: [] });
         else b.also.push(`${t.label || t.market + " " + t.selection + (t.line ?? "")} @${t.odds} (+${(t.ev * 100).toFixed(1)} %)`);
       }
-      tips = [...best.values()];
+      tips = [...best.values()].sort((x, y) => y.ev - x.ev);
     }
     return { tips, all: found, unmatched: Object.keys(unmatched), kambiFiltered };
   }
