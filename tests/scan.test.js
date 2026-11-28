@@ -24,7 +24,7 @@ const st = now + 3600 * 3;
 const fair = {
   generated: now,
   games: [
-    { s: "basketbal", h: "Czech Republic", a: "Belgium", t: st + 300, m: {
+    { s: "basketbal", h: "Czech Republic", a: "Belgium", t: st + 300, lg: "FIBA", m: {
       "ml2|": { home: [0.6, "r1"], away: [0.4, "r2"] },
       "spread|-3.5": { home: [0.52, "r3"], away: [0.48, "r4"] } }, p: [] },
     { s: "hokej", h: "Vegas Golden Knights", a: "Montreal Canadiens", t: st, m: {}, p: [
@@ -56,3 +56,30 @@ assert.ok(Math.abs(bel.ev - (0.4 * 2.7 - 1)) < 1e-9);
 assert.strictEqual(bel.stake, 110); // f = 0.08/1.7 = 4.7 %, ¼ Kelly = 1.18 % z 10 000 -> 117 -> 110
 assert.strictEqual(res.kambiFiltered, 1);
 console.log("OK", res.tips.length, "tipů");
+
+// 3) záchranné párování podle jednoho jasného týmu
+const c2 = { ...cfg };
+const now2 = 1795960000;
+const ev = (h, a, dt, lg) => ({ h, a, t: now2 + dt, lg: lg || "", m: {}, p: [] });
+const cands = [ev("Mountfield HK", "HC Litvinov", 0), ev("BK Mlada Boleslav", "Ocelari Trinec", -7200), ev("Hearts", "Celtic", 0)];
+let r = VB.matchEvent({ home: "Hradec Králové", away: "Litvínov", start_ts: now2 }, cands, c2);
+assert.ok(r && r.ev.h === "Mountfield HK", "Hradec");
+r = VB.matchEvent({ home: "Heart of Midlothian", away: "Celtic Glasgow", start_ts: now2 }, cands, c2);
+assert.ok(r && r.ev.h === "Hearts", "Hearts");
+// ženy vs muži ve stejný čas se nespárují
+r = VB.matchEvent({ home: "Sparta Praha Ž", away: "Slavia Praha Ž", start_ts: now2, competition: "Ženy" },
+  [ev("Sparta Prague", "Slavia Prague", 0, "Czech Republic - First League")], c2);
+assert.strictEqual(r, null, "ženy x muži");
+// žádný falešný match: jiný tým ve stejném čase
+r = VB.matchEvent({ home: "Chicago Blackhawks", away: "Minnesota Wild", start_ts: now2 }, [ev("Chicago Wolves", "Texas Stars", 0)], c2);
+assert.strictEqual(r, null, "Chicago Wolves");
+console.log("OK záchranné párování");
+// Man City chybí na Pinnacle, Man United hraje ve stejný čas -> nesmí se spárovat
+r = VB.matchEvent({ home: "Manchester City", away: "Fulham", start_ts: now2 }, [ev("Manchester United", "Everton", 0)], c2);
+assert.strictEqual(r, null, "Man City x Man United");
+console.log("OK Manchester");
+// ženský zápas se spáruje se ženskou ligou
+r = VB.matchEvent({ home: "Žabiny Brno Ž", away: "USK Praha Ž", start_ts: now2, competition: "Česká Chance ŽBL, Basketbal - ženy" },
+  [ev("BK Zabiny Brno", "ZVVZ USK Prague", 0, "Czech Republic - ZBL Women")], c2);
+assert.ok(r && r.ev.h === "BK Zabiny Brno", "Žabiny");
+console.log("OK ženy");

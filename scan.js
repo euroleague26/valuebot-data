@@ -104,19 +104,40 @@ const VB = (() => {
     return swapped > straight + 0.15 ? [swapped, true] : [straight, false];
   }
 
+  const WOMEN_TS = /(^|\s)ž(\s|$)|\(ž\)|ženy/i, WOMEN_PIN = /\(w\)|women|female|\bw$/i;
+  const isWomen = (name, re) => re.test(name || "");
+
   function matchEvent(t, cands, cfg) {
-    const scored = [];
+    const scored = [], inWindow = [];
+    const tw = isWomen(t.home, WOMEN_TS) || isWomen(t.away, WOMEN_TS) || /ženy/i.test(t.competition || "");
     for (const ev of cands) {
       if (Math.abs(ev.t - t.start_ts) > cfg.match_time_tolerance_min * 60) continue;
+      if (ev.lg !== undefined || ev.h) { // ženy se párují jen se ženami (Pinnacle: „Women“ v lize)
+        const pw = isWomen(ev.h, WOMEN_PIN) || isWomen(ev.a, WOMEN_PIN) || /women/i.test(ev.lg || "");
+        if (pw !== tw) continue;
+      }
       const [score, sw] = pairScore(t.home, t.away, ev.h, ev.a, cfg.aliases);
       scored.push([score, sw, ev]);
+      inWindow.push(ev);
     }
     if (!scored.length) return null;
     scored.sort((x, y) => y[0] - x[0]);
     const best = scored[0];
-    if (best[0] < cfg.match_min_score) return null;
-    if (scored.length > 1 && best[0] - scored[1][0] < cfg.match_min_margin) return null;
-    return { ev: best[2], swapped: best[1], score: best[0] };
+    if (best[0] >= cfg.match_min_score && !(scored.length > 1 && best[0] - scored[1][0] < cfg.match_min_margin))
+      return { ev: best[2], swapped: best[1], score: best[0] };
+    // Záchrana: tým nemůže hrát dva zápasy najednou. Když jeden tým sedí (stejné jméno >= 0.95,
+    // nebo >= 0.75 a druhý aspoň trochu >= 0.35) a takový kandidát je v časovém okně jediný, je to stejný zápas
+    // (např. „Hradec Králové“ = „Mountfield HK“, „Heart of Midlothian“ = „Hearts“).
+    const anchors = [];
+    for (const ev of inWindow) {
+      for (const sw of [false, true]) {
+        const ph = sw ? ev.a : ev.h, pa = sw ? ev.h : ev.a;
+        const sh = nameSimilarity(t.home, ph, cfg.aliases), sa = nameSimilarity(t.away, pa, cfg.aliases);
+        const strong = Math.max(sh, sa), weak = Math.min(sh, sa);
+        if (strong >= 0.95 || (strong >= 0.75 && weak >= 0.35)) anchors.push({ ev, swapped: sw, score: (sh + sa) / 2 });
+      }
+    }
+    return anchors.length === 1 ? anchors[0] : null;
   }
 
   // ---- Tipsport ----
