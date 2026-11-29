@@ -243,10 +243,34 @@ const VB = (() => {
       return mh ? "home" : ma ? "away" : null;
     };
     const tennis = sport === "tenis", fb = sport === "fotbal";
+    const ppBest = new Map(); // body hráčů: hráč|linie|výběr -> nejlepší kurz (hlavní linie i milníky)
     for (const t of tabs) {
       const m = (t.eventStatId || "").match(/^([A-Za-z0-9_]+)-(\d+)\/(\w)$/);
       if (!m) continue;
       const type = m[1], n = +m[2], k = m[3], p = per(n, k);
+      // body hráče (NBA): v detailu zápasu, ne ve výpisu. TOTAL_PLAYER = box na hráče s liniemi "Méně/Více než X",
+      // TOTAL_PLAYER_INTERVAL = milníky "N+" (= více než N−0.5), hráč je v názvu tabulky. k=0 = vč. prodloužení (jako Pinnacle).
+      if (sport === "basketbal" && k === "0" && (type === "TOTAL_PLAYER" || type === "TOTAL_PLAYER_INTERVAL")) {
+        const tm = type === "TOTAL_PLAYER_INTERVAL" ? (t.name || "").match(/^Milníky počtu bodů (.+?) včetně prodloužení$/) : null;
+        if (type === "TOTAL_PLAYER_INTERVAL" && !tm) continue;
+        for (const b of t.boxes || []) {
+          const player = tm ? tm[1] : (b.name || "").trim();
+          if (!player || /^undefined$/.test(player)) continue;
+          for (const c of b.cells || []) {
+            if (c.active === false || !(c.odd > 1)) continue;
+            const nm = (c.name || "").trim();
+            let sel, line;
+            if (tm) { const mm = nm.match(/^(\d+)\+$/); if (!mm) continue; sel = "over"; line = +mm[1] - 0.5; }
+            else { const ou = OU(nm); if (!ou) continue; [sel, line] = ou; }
+            const key = `${player}|${line}|${sel}`;
+            const prev = ppBest.get(key);
+            if (prev && prev.odds >= +c.odd) continue;
+            ppBest.set(key, { ...base, market: "player_points", player, line, selection: sel, odds: +c.odd,
+              label: `Body hráče ${player}: ${sel === "over" ? "více" : "méně"} než ${line}`, table: t.eventStatId });
+          }
+        }
+        continue;
+      }
       // tenis: handicapy a součty na Tipsportu jsou v gamech -> jen dceřiný zápas Pinnacle (g_).
       // Hlavní zápas Pinnacle má linie v setech (spread ±1.5 = aspoň jeden set), záměna dávala falešné value.
       const corner = /CORNER/.test(type), pre = corner ? ["c_"] : tennis ? ["g_"] : [""];
@@ -307,6 +331,7 @@ const VB = (() => {
         }
       }
     }
+    out.push(...ppBest.values());
     return out;
   }
 
@@ -606,7 +631,7 @@ const VB = (() => {
         hit = lookupProp(m.ev, o.market, o.player, o.line, o.selection, cfg.aliases, cfg);
         if (o.market === "player_points") ppStat[hit ? (hit[4] === "D" ? "alt" : "exact") : "none"]++;
         if (hit) { pinName += ` / ${hit[3]}`; hit = [hit[0], hit[1], hit[2], hit[4]]; }
-        fkey = `${o.market}|${o.player}|${o.line}`;
+        fkey = `${o.market}|${o.player}|${o.line}|${o.selection}`; // i výběr: jinak by "méně" za "více" vypadlo jako duplicita
       } else if (o.market === "detail") {
         hit = lookupDetail(m.ev, o, m.swapped);
         fkey = hit && hit[4];
@@ -744,7 +769,8 @@ const VB = (() => {
           const r = await fetch(`/rest/offer/v3/matches/${t.base.match_id}?fromResults=false&ticketBuilderId=1`);
           if (r.ok) {
             const d = await r.json();
-            if (d.match && !d.match.inLive) out.push(...parseDetail(d.match, t.base));
+            // inLive = zápas bude mít živé sázky, ne že se hraje (běžící zápas vrací prázdný detail) -> nefiltrovat
+            if (d.match && d.match.eventTables) out.push(...parseDetail(d.match, t.base));
           }
         } catch (e) { /* jeden zápas nevadí */ }
         done++;
