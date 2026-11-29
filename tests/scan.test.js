@@ -248,5 +248,70 @@ console.log("OK jeden tip na zápas");
   const g2 = { ...g, m: { ...g.m, "tth@2|0.5": { over: [0.5, "m:9:x:over"], under: [0.5, "m:9:x:under"], _l: 500 } } };
   r = VB.findValue([mk(2.2, "over")], { generated: now, games: [g2], outrights: [] }, c2, now);
   assert.strictEqual(r.tips.length, 1); assert.strictEqual(r.tips[0].src, "P");
-  console.log("OK odvozené trhy", n, "případů");
+
+  // robustDerived (29. 11. 2026): basket – linie daleko od nabídky Pinnacle se nesmí brát z holého modelu
+  const cfgR = { ...VB.DEFAULT_CFG, ...cfg, one_per_match: false };
+  const M = [20.51, 9.276], nc = (x) => 0.5 * (1 + erfJs(x / Math.SQRT2));
+  function erfJs(x) { const s = x < 0 ? -1 : 1, t = 1 / (1 + 0.3275911 * Math.abs(x));
+    return s * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
+  const bm = {};
+  for (let L = -17.5; L >= -22.5; L -= 0.5) { const ph = 1 - nc((-L - M[0]) / M[1]); bm[`spread|${L}`] = { home: [ph, "r"], away: [1 - ph, "r"], _l: 250 }; }
+  const gb = { s: "basketbal", h: "France", a: "Sweden", t: st, lg: "FIBA", m: bm, p: [],
+    d: { id: "1", "": { t: "N", T: [164.8, 13.38], M, H: [92.65, 8.14], A: [72.14, 8.14], l: 250 } } };
+  const bb = { sport: "basketbal", match_id: 88, name: "Francie - Švédsko", competition: "FIBA", home: "France", away: "Sweden", start_ts: st, url: "", player: null };
+  const bo = (L, odds) => ({ ...bb, market: "detail", fkeys: [`spread|${-L}`], selection: "away", line: -L, odds, label: `Švédsko +${L}`, push: false });
+  const fb = { generated: now, games: [gb], outrights: [] };
+  // +27.5 @1.40: holý model 8.4 % EV, ale 5 bodů (0.54 sd) za nabídkou Pinnacle -> pod prahem
+  r = VB.findValue([bo(27.5, 1.4)], fb, cfgR, now);
+  assert.strictEqual(r.tips.length, 0, "Švédsko +27.5 nesmí projít");
+  // +23.5 @1.75: 1 bod za nabídkou -> projde, EV nižší než z holého modelu
+  r = VB.findValue([bo(23.5, 1.75)], fb, cfgR, now);
+  assert.strictEqual(r.tips.length, 1, "Švédsko +23.5 @1.75 má projít");
+  assert.ok(r.tips[0].ev < r.tips[0].d.p_model * 1.75 - 1 && r.tips[0].d.anchor === "spread|-22.5", JSON.stringify(r.tips[0].d));
+  // přes 1 sd od nabídky Pinnacle se netipuje vůbec
+  r = VB.findValue([bo(33.5, 1.2)], fb, { ...cfgR, min_ev_derived: -1 }, now);
+  assert.strictEqual(r.all.length, 0, "linie 11 bodů mimo nabídku");
+
+  // hokej – skutečný Zug–Ambri 29. 11.: model u nízkých součtů nadhodnocuje (linie 5: 45.9 % vs Pinnacle 44.4 %)
+  const ZA = JSON.parse(fs.readFileSync(__dirname + "/data/zug_ambri_2026-11-29.json", "utf8"));
+  const gz = { s: "hokej", h: "EV Zug", a: "HC Ambri-Piotta", t: st, lg: "NL", m: ZA.m, p: [], d: ZA.d };
+  const zo = { sport: "hokej", match_id: 89, name: "Zug - Ambri", competition: "NL", home: "EV Zug", away: "HC Ambri-Piotta", start_ts: st, url: "", player: null,
+    market: "detail", fkeys: ["total|4.5"], selection: "under", line: 4.5, odds: 3.31, label: "Počet gólů do rozhodnutí: Méně než 4.5", push: false };
+  r = VB.findValue([zo], { generated: now, games: [gz], outrights: [] }, { ...cfgR, min_ev_derived: -1 }, now);
+  assert.strictEqual(r.all.length, 1);
+  const zd = r.all[0].d;
+  assert.ok(zd.anchor === "total@6|5" && Math.abs(zd.resid - 0.0154) < 0.002, JSON.stringify(zd));
+  assert.ok(r.all[0].ev < 0, "Zug pod 4.5 @3.31 nemá value: " + r.all[0].ev);
+  console.log("OK odvozené trhy", n, "případů + kotva a vzdálenost");
+
+  // body hráčů NBA na jiné linii (Dillon Brooks 29. 11.: Pinnacle 15.5 over 49.1 %)
+  assert.ok(Math.abs(VB.ppProb(15.5, 0.49104, 15.5, "over") - 0.49104) < 1e-6, "ppProb na linii Pinnacle = Pinnacle");
+  assert.ok(Math.abs(VB.ppProb(15.5, 0.49104, 17.5, "under") - 0.6350285) < 1e-5, "ppProb shodně s Pythonem");
+  const pl = (name, l, po) => ({ k: "player_points", pl: name, l, lim: 250, o: { over: [po, `p:500:${l}1`], under: [1 - po, `p:500:${l}2`] } });
+  const gn = { s: "basketbal", h: "Utah Jazz", a: "Phoenix Suns", t: st, lg: "NBA", m: { "ml2|": { home: [0.4, "x"], away: [0.6, "y"], _l: 1000 } },
+    p: [pl("Dillon Brooks", 15.5, 0.49104), pl("Devin Booker", 26.5, 0.5), pl("Lauri Markkanen", 24.5, 0.5), pl("Keyonte George", 18.5, 0.5)] };
+  const nb = { sport: "basketbal", match_id: 90, name: "Utah - Phoenix", competition: "NBA", home: "Utah Jazz", away: "Phoenix Suns", start_ts: st, url: "" };
+  const po = (player, line, sel, odds) => ({ ...nb, market: "player_points", player, line, selection: sel, odds });
+  const fn = { generated: now, games: [gn], outrights: [] };
+  const cfgP = { ...VB.DEFAULT_CFG, ...cfg, one_per_match: true };
+  // jiná linie o 2 body: zdroj D, ref n:pp, EV z konzervativní pravděpodobnosti
+  r = VB.findValue([po("Brooks Dillon", 17.5, "under", 1.75)], fn, cfgP, now);
+  assert.strictEqual(r.tips.length, 1, "Brooks pod 17.5 @1.75");
+  assert.strictEqual(r.tips[0].src, "D");
+  assert.strictEqual(r.tips[0].ref, "n:pp:500:15.51:15.5:17.5:under");
+  assert.ok(r.tips[0].prob < VB.ppProb(15.5, 0.49104, 17.5, "under"), "pojistka snižuje pravděpodobnost");
+  assert.deepStrictEqual(r.pp, { exact: 0, alt: 1, none: 0 });
+  // 6 bodů od linie (~1 sd) -> nebere se
+  r = VB.findValue([po("Brooks Dillon", 21.5, "under", 1.3)], fn, { ...cfgP, min_ev_props_derived: -1 }, now);
+  assert.strictEqual(r.all.length, 0, "Brooks 21.5 je moc daleko");
+  // přesná linie dál ze zdroje P
+  r = VB.findValue([po("Brooks Dillon", 15.5, "over", 2.2)], fn, cfgP, now);
+  assert.strictEqual(r.tips[0].src, "P");
+  // jeden zápas: tip na zápas + až 3 hráči (každý zvlášť), čtvrtý hráč vypadne
+  const many = [po("Brooks Dillon", 15.5, "over", 2.3), po("Booker Devin", 26.5, "over", 2.3), po("Markkanen Lauri", 24.5, "over", 2.25),
+    po("George Keyonte", 18.5, "over", 2.2), { ...nb, market: "ml2", line: null, selection: "home", odds: 2.7 }];
+  r = VB.findValue(many, fn, cfgP, now);
+  assert.strictEqual(r.tips.filter((t) => t.market === "player_points").length, 3, "3 hráči na zápas");
+  assert.strictEqual(r.tips.filter((t) => t.market === "ml2").length, 1, "trh zápasu zvlášť");
+  console.log("OK body hráčů NBA");
 }

@@ -42,6 +42,14 @@ class Hockey(unittest.TestCase):
         self.assertAlmostEqual(p, dmath.prob(d["@2"], "tth", 0.5, "over"), places=12)
         self.assertIsNone(dmath.prob_ref(closing, "n:dp:1@9:tth:0.5:over"))
 
+    def test_player_points_ref(self):
+        # Dillon Brooks 29. 11. 2026: Pinnacle 15.5 over 49.1 % -> pod 17.5 (shodné se scan.js ppProb)
+        closing = {"p:1641405970:1641405971": [0.49104, 1]}
+        p = dmath.prob_ref(closing, "n:pp:1641405970:1641405971:15.5:17.5:under")
+        self.assertAlmostEqual(p, 0.6350285, places=5)
+        self.assertAlmostEqual(dmath.pp_prob(15.5, 0.49104, 15.5, "over"), 0.49104, places=6)
+        self.assertIsNone(dmath.prob_ref(closing, "n:pp:1:2:15.5:17.5:under"))
+
 
 class Basket(unittest.TestCase):
     def test_normal(self):

@@ -129,9 +129,34 @@ def prob(par: dict, mk: str, line, sel: str):
     return {"over": up, "under": dn}.get(sel)
 
 
+PP_K = 2.5  # body hráče: rozptyl ≈ PP_K · střední hodnota (shodné se scan.js)
+
+
+def pp_mu(lp: float, p_over: float) -> float:
+    """Střední hodnota bodů hráče z kurzu Pinnacle na jeho linii (normální rozdělení, sd = sqrt(PP_K·mu))."""
+    from statistics import NormalDist
+    z = NormalDist().inv_cdf(p_over)
+    mu = lp
+    for _ in range(30):
+        mu = lp + math.sqrt(PP_K * max(mu, 1)) * z
+    return mu
+
+
+def pp_prob(lp: float, p_over: float, line: float, sel: str):
+    mu = pp_mu(lp, p_over)
+    po = 1 - ncdf((line - mu) / math.sqrt(PP_K * max(mu, 1)))
+    return {"over": po, "under": 1 - po}.get(sel)
+
+
 def prob_ref(closing: dict, ref: str):
-    """CLV: ref "n:dp:<id><tag>:<trh>:<linie>:<výběr>" -> pravděpodobnost z uložených parametrů."""
+    """CLV: ref "n:dp:<id><tag>:<trh>:<linie>:<výběr>" -> pravděpodobnost z uložených parametrů;
+    "n:pp:<zápas>:<over účastník>:<linie Pinnacle>:<linie>:<výběr>" -> body hráče na jiné linii."""
     parts = ref.split(":")
+    if len(parts) == 7 and parts[:2] == ["n", "pp"]:
+        c = closing.get(f"p:{parts[2]}:{parts[3]}")
+        if not c or isinstance(c[0], dict):
+            return None
+        return pp_prob(float(parts[4]), c[0], float(parts[5]), parts[6])
     if len(parts) != 6 or parts[0] != "n":
         return None
     c = closing.get(f"{parts[1]}:{parts[2]}")

@@ -408,6 +408,75 @@ const VB = (() => {
     return out;
   }
 
+  // inverzní normální CDF (Acklamova aproximace, relativní chyba ~1e-9)
+  function nppf(p) {
+    const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+    const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+    const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+    const pl = 0.02425;
+    if (p <= 0) return -Infinity; if (p >= 1) return Infinity;
+    if (p < pl) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    if (p > 1 - pl) return -nppf(1 - p);
+    const q = p - 0.5, r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  }
+
+  // Odvozený trh (D) zpřesněný proti liniím, které Pinnacle opravdu vypisuje:
+  // 1) kotva: model se na nejbližší vypsané linii téhož trhu porovná s Pinnacle a rozdíl se odečte;
+  // 2) vzdálenost: čím dál je linie od nabídky Pinnacle (v směrodatných odchylkách), tím víc se
+  //    počítá s nejistotou rozptylu -> konzervativní pravděpodobnost min(Φ(z/f), Φ(z·f)), f = 1 + α·vzdálenost;
+  // 3) příliš daleko (nad max_sd) nebo bez kotvy u linie daleko od středu -> trh se nebere.
+  // Vrací { p, p_model, resid, dist_sd, anchor } nebo null.
+  function robustDerived(game, key, sel, p, cfg) {
+    const m = String(key).match(/^([a-z0-9]+)(@\d+)?\|(.*)$/);
+    const d = game.d;
+    if (!m || !d) return null;
+    const [, mk, tag = "", lineS] = m, par = d[tag];
+    if (!par) return null;
+    const alpha = cfg.derived_sd_alpha ?? 0.5, maxSd = cfg.derived_max_sd ?? 1.0;
+    // linie bez čísla (ml2/ml3 části zápasu): kotva neexistuje, mírné rozšíření nejistoty
+    if (lineS === "" || !["total", "tth", "tta", "spread"].includes(mk)) {
+      const f = 1 + alpha * (cfg.derived_unanchored_sd ?? 0.2), z = nppf(p);
+      return { p: Math.min(ncdf(z / f), ncdf(z * f)), p_model: p, resid: 0, dist_sd: null, anchor: null };
+    }
+    const L = Number(lineS);
+    // směrodatná odchylka veličiny, na kterou se sází
+    let sd;
+    if (par.t === "N") { const src = { total: "T", tth: "H", tta: "A", spread: "M" }[mk]; sd = par[src] && par[src][1]; }
+    else if (par.t === "P") sd = Math.sqrt(mk === "tth" ? par.lh : mk === "tta" ? par.la : par.lh + par.la);
+    if (!(sd > 0)) return null;
+    // vypsané linie Pinnacle téhož trhu: stejná část zápasu, u hokeje "vč. prodloužení" i základní doba (@6),
+    // ze které se celý zápas odvozuje
+    const refTags = [tag];
+    if (tag === "" && par.t === "P" && par.q !== null && par.q !== undefined && d["@6"]) refTags.push("@6");
+    let best = null;
+    for (const rt of refTags) {
+      const rpar = d[rt];
+      for (const [k, e] of Object.entries(game.m)) {
+        const km = k.match(/^([a-z0-9]+)(@\d+)?\|(-?[\d.]+)$/);
+        if (!km || km[1] !== mk || (km[2] || "") !== rt || !e[sel] || e._src === "D") continue;
+        const Lp = Number(km[3]), pm = dProb(rpar, mk, Lp, sel);
+        if (pm === null || pm === undefined) continue;
+        const dist = Math.abs(L - Lp) + (rt === tag ? 0 : 0.25); // jiná část zápasu = o kousek horší kotva
+        if (!best || dist < best.dist) best = { dist, Lp, rt, resid: pm - e[sel][0] };
+      }
+    }
+    let pa = p, distSd;
+    if (best) { pa = p - best.resid; distSd = Math.abs(L - best.Lp) / sd; }
+    else {
+      // Pinnacle tenhle trh vůbec nevypisuje (např. čtvrtiny, týmové body): vzdálenost od středu rozdělení
+      const mu = par.t === "N" ? par[{ total: "T", tth: "H", tta: "A", spread: "M" }[mk]][0]
+        : mk === "tth" ? par.lh : mk === "tta" ? par.la : mk === "total" ? par.lh + par.la : par.lh - par.la;
+      const center = mk === "spread" ? -mu : mu; // linie spreadu domácích je záporná u favorita domácích
+      distSd = Math.max(cfg.derived_unanchored_sd ?? 0.2, Math.abs(L - center) / sd);
+    }
+    if (distSd > maxSd) return null;
+    pa = Math.min(0.99, Math.max(0.01, pa));
+    const f = 1 + alpha * distSd, z = nppf(pa);
+    return { p: Math.min(ncdf(z / f), ncdf(z * f)), p_model: p, resid: best ? best.resid : 0, dist_sd: distSd, anchor: best ? `${mk}${best.rt}|${best.Lp}` : null };
+  }
+
   // záznam z férových kurzů; dvojitá šance a DNB se dopočítají z 1X2, jiné trhy z parametrů (derivedEntry)
   function entryOf(game, key) {
     if (game.m[key]) return game.m[key];
@@ -450,23 +519,60 @@ const VB = (() => {
     return e && e[s] ? [e[s][0], e[s][1], e._l ?? null, e._src || "P"] : null; // [p, ref, limit, zdroje]
   }
 
-  function lookupProp(game, kind, player, line, sel, al) {
+  // Body hráče (NBA): rozdělení ~ normální, rozptyl ≈ k·střední hodnota (k = 2.5; 25 bodů -> sd 7.9, 12 bodů -> sd 5.5).
+  // Ze kurzu Pinnacle na jeho linii se dopočítá střední hodnota, z ní pravděpodobnost na jiné linii Tipsportu.
+  // Shodné s fair/dmath.py (pp_mu, pp_prob) – CLV ref "n:pp:<zápas>:<over účastník>:<linie Pinnacle>:<linie>:<výběr>".
+  const PP_K = 2.5;
+  function ppMu(Lp, pOver) {
+    let mu = Lp;
+    for (let it = 0; it < 30; it++) mu = Lp + Math.sqrt(PP_K * Math.max(mu, 1)) * nppf(pOver);
+    return mu;
+  }
+  function ppProb(Lp, pOver, L, sel) {
+    const mu = ppMu(Lp, pOver), sd = Math.sqrt(PP_K * Math.max(mu, 1)), po = 1 - ncdf((L - mu) / sd);
+    return sel === "over" ? po : sel === "under" ? 1 - po : null;
+  }
+
+  // [p, ref, limit, hráč Pinnacle, zdroj]; u bodů hráče i jiná linie než Pinnacle (zdroj D, viz ppProb)
+  function lookupProp(game, kind, player, line, sel, al, cfg) {
     let best = null, second = 0;
+    const byName = new Map();
     for (const pr of game.p || []) {
       if (pr.k !== kind) continue;
-      if (kind === "player_points" && (pr.l === null || line === null || Math.abs(pr.l - line) > 1e-9)) continue;
+      if (kind === "player_points" && (pr.l === null || line === null)) continue;
+      if (byName.has(pr.pl)) { byName.get(pr.pl).push(pr); continue; }
+      byName.set(pr.pl, [pr]);
       const s = nameSimilarity(player, pr.pl, al);
-      if (!best || s > best[0]) { second = best ? best[0] : second; best = [s, pr]; }
+      if (!best || s > best[0]) { second = best ? best[0] : second; best = [s, pr.pl]; }
       else if (s > second) second = s;
     }
     if (!best || best[0] < 0.85 || best[0] - second < 0.05) return null;
-    const o = best[1].o[sel];
-    return o ? [o[0], o[1], best[1].lim ?? null, best[1].pl] : null;
+    const props = byName.get(best[1]);
+    if (kind !== "player_points") {
+      const o = props[0].o[sel];
+      return o ? [o[0], o[1], props[0].lim ?? null, best[1], "P"] : null;
+    }
+    const exact = props.find((pr) => Math.abs(pr.l - line) < 1e-9);
+    if (exact) { const o = exact.o[sel]; return o ? [o[0], o[1], exact.lim ?? null, best[1], "P"] : null; }
+    // jiná linie: jen poloviční linie a nejvýš pp_alt_max_sd směrodatné odchylky od linie Pinnacle
+    if (!cfg || !(cfg.pp_alt_max_sd > 0) || Math.abs(2 * line - Math.round(2 * line)) > 1e-9 || Number.isInteger(line)) return null;
+    const near = props.filter((pr) => pr.o.over && pr.o.under && !Number.isInteger(pr.l)).sort((a, b) => Math.abs(a.l - line) - Math.abs(b.l - line))[0];
+    if (!near) return null;
+    const pOver = near.o.over[0], mu = ppMu(near.l, pOver), sd = Math.sqrt(PP_K * Math.max(mu, 1));
+    const distSd = Math.abs(line - near.l) / sd;
+    if (distSd > cfg.pp_alt_max_sd) return null;
+    const p0 = ppProb(near.l, pOver, line, sel);
+    if (!(p0 > 0 && p0 < 1)) return null;
+    // stejná pojistka jako u ostatních odvozených trhů: nejistota roste se vzdáleností od linie Pinnacle
+    const f = 1 + (cfg.derived_sd_alpha ?? 0.5) * distSd, z = nppf(p0);
+    const p = Math.min(ncdf(z / f), ncdf(z * f));
+    const ref = `n:pp:${near.o.over[1].replace(/^p:/, "")}:${near.l}:${line}:${sel}`;
+    return [p, ref, near.lim ?? null, `${best[1]} (linie ${near.l})`, "D"];
   }
 
   // Hranice EV podle spolehlivosti férového kurzu: čím vyšší limit Pinnacle, tím přesnější kurz.
   function requiredEv(market, limit, cfg, src) {
-    if (PROPS.has(market)) return cfg.min_ev_props;
+    if (PROPS.has(market)) return src === "D" ? cfg.min_ev_props_derived ?? cfg.min_ev_derived : cfg.min_ev_props;
     if (src === "M") return cfg.min_ev_model ?? cfg.min_ev_low;
     if (src === "D") return cfg.min_ev_derived ?? cfg.min_ev_model ?? cfg.min_ev_low;
     for (const tier of cfg.ev_tiers) if (limit !== null && limit !== undefined && limit >= tier.min_limit) return tier.min_ev;
@@ -488,6 +594,7 @@ const VB = (() => {
     for (const g of fair.games) (bySport[g.s] = bySport[g.s] || []).push(g);
     const cache = new Map(), kcache = new Map(), found = [], unmatched = {}, seen = new Set();
     let kambiFiltered = 0;
+    const ppStat = { exact: 0, alt: 0, none: 0 }; // body hráčů: shoda linie / jiná linie / hráč nebo zápas bez Pinnacle
     for (const o of offers) {
       if (o.start_ts - now < cfg.min_minutes_to_start * 60) continue;
       if (o.market === "outright") continue; // Pinnacle závody bez přihlášení nenabízí
@@ -496,8 +603,9 @@ const VB = (() => {
       if (!m) { unmatched[`${o.sport}: ${o.name} (${o.competition})`] = 1; continue; }
       let hit, pinName = `${m.ev.h} - ${m.ev.a}`, fkey;
       if (PROPS.has(o.market)) {
-        hit = lookupProp(m.ev, o.market, o.player, o.line, o.selection, cfg.aliases);
-        if (hit) { pinName += ` / ${hit[3]}`; hit = [hit[0], hit[1], hit[2], "P"]; }
+        hit = lookupProp(m.ev, o.market, o.player, o.line, o.selection, cfg.aliases, cfg);
+        if (o.market === "player_points") ppStat[hit ? (hit[4] === "D" ? "alt" : "exact") : "none"]++;
+        if (hit) { pinName += ` / ${hit[3]}`; hit = [hit[0], hit[1], hit[2], hit[4]]; }
         fkey = `${o.market}|${o.player}|${o.line}`;
       } else if (o.market === "detail") {
         hit = lookupDetail(m.ev, o, m.swapped);
@@ -512,7 +620,13 @@ const VB = (() => {
       const dk = `${o.match_id}|${fkey}`;
       if (seen.has(dk)) continue; // stejný trh z výpisu i z detailu
       seen.add(dk);
-      const [p, ref, limit, src] = hit;
+      let [p, ref, limit, src] = hit, dinfo = null;
+      if (src === "D" && !PROPS.has(o.market)) { // body hráčů mají pojistku už v lookupProp
+        const [dk0, ds0] = String(fkey).split("#");
+        dinfo = robustDerived(m.ev, dk0, ds0, p, cfg);
+        if (!dinfo) continue;
+        p = dinfo.p;
+      }
       const isProp = PROPS.has(o.market), isModel = src === "M", isDer = src === "D";
       const maxOdds = isProp ? cfg.max_odds_props : isModel ? cfg.max_odds_model ?? cfg.max_odds : isDer ? cfg.max_odds_derived ?? cfg.max_odds : cfg.max_odds;
       const maxEv = isProp ? cfg.max_ev_props : isModel ? cfg.max_ev_model ?? cfg.max_ev : isDer ? cfg.max_ev_derived ?? cfg.max_ev : cfg.max_ev;
@@ -533,7 +647,7 @@ const VB = (() => {
       const [ek, es] = String(fkey).split("#");
       const mv = es !== undefined && m.ev.m[ek] && m.ev.m[ek]._mv ? m.ev.m[ek]._mv[es] ?? null : null;
       found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, mv, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : isDer ? cfg.kelly_fraction_derived : undefined),
-        ref, pin_name: pinName, match_score: m.score });
+        ref, pin_name: pinName, match_score: m.score, d: dinfo && { p_model: +dinfo.p_model.toFixed(4), resid: +dinfo.resid.toFixed(4), dist_sd: dinfo.dist_sd === null ? null : +dinfo.dist_sd.toFixed(2), anchor: dinfo.anchor } });
     }
     found.sort((x, y) => y.ev - x.ev);
     // jeden tip na zápas: trhy jednoho zápasu spolu souvisí (výsledek, handicap, góly) -> jen ten nejlepší
@@ -542,14 +656,22 @@ const VB = (() => {
       const best = new Map();
       // vratná linie (-1, 2.0 …) vrací při přesném výsledku vklad -> skutečný zisk na sázku je menší, řadí se níž
       const rank = (t) => (t.push ? t.ev * 0.8 : t.ev);
+      // body hráčů: zvlášť za každého hráče (nejvýš props_per_match hráčů na zápas), ne v soutěži s trhy zápasu
+      const propCount = new Map();
       for (const t of [...found].sort((x, y) => rank(y) - rank(x))) {
-        const b = best.get(t.match_id);
-        if (!b) best.set(t.match_id, { ...t, also: [] });
+        const isP = PROPS.has(t.market), gk = isP ? `${t.match_id}|p|${t.player}` : t.match_id;
+        if (isP && !best.has(gk)) {
+          const n = propCount.get(t.match_id) || 0;
+          if (n >= (cfg.props_per_match ?? 3)) continue;
+          propCount.set(t.match_id, n + 1);
+        }
+        const b = best.get(gk);
+        if (!b) best.set(gk, { ...t, also: [] });
         else b.also.push(`${t.label || t.market + " " + t.selection + (t.line ?? "")} @${t.odds} (+${(t.ev * 100).toFixed(1)} %)`);
       }
       tips = [...best.values()].sort((x, y) => y.ev - x.ev);
     }
-    return { tips, all: found, unmatched: Object.keys(unmatched), kambiFiltered };
+    return { tips, all: found, unmatched: Object.keys(unmatched), kambiFiltered, pp: ppStat };
   }
 
   async function fetchTipsport(cfg) {
@@ -645,6 +767,10 @@ const VB = (() => {
       offers.push(...det);
     }
     const res = findValue(offers, fair, cfg, Date.now() / 1000);
+    const pp = res.pp;
+    // do posledního řádku logu (skill zobrazuje jen ten)
+    const ppTxt = `body hráčů ${pp.exact} přesně / ${pp.alt} jiná linie / ${pp.none} bez Pinnacle`;
+    if (log.length && /^detail:/.test(log[log.length - 1])) log[log.length - 1] += ` | ${ppTxt}`; else log.push(ppTxt);
     return { ...res, log, offers: offers.length, fair_age_min: Math.round((Date.now() / 1000 - fair.generated) / 60) };
   }
 
@@ -668,8 +794,13 @@ const VB = (() => {
     // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
     min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,
     // odvozené trhy (src D): linie, týmové góly/body, třetiny a čtvrtiny dopočítané z parametrů rozdělení skóre.
-    // Ověřeno proti trhům Pinnacle (listopad 2026): průměrná odchylka ~1 pb, proto práh 6 % a ⅛ Kelly.
-    min_ev_derived: 0.06, max_ev_derived: 0.25, max_odds_derived: 5, kelly_fraction_derived: 0.125,
+    // Pravděpodobnost se kotví na nejbližší vypsanou linii Pinnacle a zkracuje podle vzdálenosti od ní
+    // (robustDerived); práh 4 % se počítá už z této konzervativní pravděpodobnosti, ⅛ Kelly.
+    // 29. 11. 2026: dřív práh 6 % z holého modelu -> falešné value na linkách 4–7 bodů mimo nabídku Pinnacle.
+    min_ev_derived: 0.04, max_ev_derived: 0.25, max_odds_derived: 5, kelly_fraction_derived: 0.125,
+    derived_sd_alpha: 0.5, derived_max_sd: 1.0, derived_unanchored_sd: 0.2,
+    // body hráčů NBA na jiné linii než Pinnacle: nejvýš 0.5 sd (~3 body), práh 5 %, ⅛ Kelly; až 3 hráči na zápas
+    pp_alt_max_sd: 0.5, min_ev_props_derived: 0.05, props_per_match: 3,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
     sports: {
       basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH",
@@ -681,7 +812,7 @@ const VB = (() => {
     },
   };
 
-  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, mkey, scan, startScan,
+  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, ppProb, lookupProp, robustDerived, mkey, scan, startScan,
     pickDetails, requiredEv, DEFAULT_CFG };
 })();
 
