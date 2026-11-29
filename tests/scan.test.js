@@ -313,5 +313,24 @@ console.log("OK jeden tip na zápas");
   r = VB.findValue(many, fn, cfgP, now);
   assert.strictEqual(r.tips.filter((t) => t.market === "player_points").length, 3, "3 hráči na zápas");
   assert.strictEqual(r.tips.filter((t) => t.market === "ml2").length, 1, "trh zápasu zvlášť");
+  // detail NBA zápasu (Tipsport 29. 11.): body hráčů jen v detailu – hlavní linie + milníky "N+"
+  const ndet = { eventTables: [
+    { eventStatId: "TOTAL_PLAYER-1/0", name: "Počet bodů střelce v zápasu včetně prodloužení", boxes: [
+      { name: "Brooks Dillon", cells: [{ name: "Méně než 16.5", odd: 1.84, active: true }, { name: "Více než 16.5", odd: 1.84, active: true }] }] },
+    { eventStatId: "TOTAL_PLAYER_INTERVAL-1/0", name: "Milníky počtu bodů Brooks Dillon včetně prodloužení", boxes: [
+      { nameVisible: false, cells: [{ name: "10+", odd: 1.2, active: true }, { name: "17+", odd: 1.9, active: true }, { name: "20+", odd: 2.9, active: true }] }] },
+  ] };
+  const nd = VB.parseDetail(ndet, { ...nb, player: null }).filter((o) => o.market === "player_points");
+  const ndk = nd.map((o) => `${o.player}|${o.selection}|${o.line}@${o.odds}`).sort();
+  assert.deepStrictEqual(ndk, ["Brooks Dillon|over|16.5@1.9", "Brooks Dillon|over|19.5@2.9", "Brooks Dillon|over|9.5@1.2", "Brooks Dillon|under|16.5@1.84"], JSON.stringify(ndk));
+  // obě strany téže linie se posuzují zvlášť (dřív "méně" vypadlo jako duplicita "více")
+  r = VB.findValue([po("Brooks Dillon", 15.5, "over", 1.5), po("Brooks Dillon", 15.5, "under", 2.3)], fn, cfgP, now);
+  assert.ok(r.tips.some((t) => t.selection === "under"), "under 15.5 @2.3 je value: " + JSON.stringify(r.tips.map((t) => t.selection)));
   console.log("OK body hráčů NBA");
+
+  // výpis: zápasy s živými sázkami (inLive) se nesmí zahodit – je to NBA, NHL, top fotbal (dřív skener NBA vůbec neviděl)
+  const lvo = VB.parseOffers(payload("WINNER_FINAL_DECISION", [{ ...tm(91, "New York Knicks", "Atlanta Hawks", [{ oppsTab: [opp("1", 1.39, "New York Knicks"), opp("2", 2.98, "Atlanta Hawks")] }]), inLive: true }]),
+    "ml2", "WINNER_FINAL_DECISION", "basketbal");
+  assert.strictEqual(lvo.length, 2, "inLive zápas ve výpisu: " + JSON.stringify(lvo));
+  console.log("OK výpis bere i zápasy s živými sázkami");
 }
