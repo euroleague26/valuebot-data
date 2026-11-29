@@ -207,3 +207,35 @@ assert.strictEqual(one.tips[0].mv, 0.04);
 assert.strictEqual(one.tips[0].also.length, 1);
 assert.strictEqual(one.all.length, 2);
 console.log("OK jeden tip na zápas");
+
+// 3) odvozené trhy: JS musí dávat stejné pravděpodobnosti jako fair/dmath.py
+{
+  const D = JSON.parse(fs.readFileSync(__dirname + "/derived_cases.json", "utf8"));
+  let n = 0;
+  for (const [gk, tag, mk, line, sel, p] of D.cases) {
+    const par = JSON.parse(JSON.stringify(D.params[gk][tag]));
+    const got = VB.dProb(par, mk, line, sel);
+    if (p === null) assert.ok(got === null || got === undefined, `${gk}${tag} ${mk}|${line} ${sel}: čekám null, mám ${got}`);
+    else assert.ok(Math.abs(got - p) < 2e-6, `${gk}${tag} ${mk}|${line} ${sel}: js ${got} py ${p}`);
+    n++;
+  }
+  // end-to-end: Tipsport má týmové góly ve 2. třetině, Pinnacle ne -> tip ze zdroje D (práh 6 %, ⅛ Kelly)
+  const d = D.params.hokej0, par2 = d["@2"];
+  const pOver = VB.dProb(JSON.parse(JSON.stringify(par2)), "tth", "0.5", "over");
+  const g = { s: "hokej", h: "Sparta Praha", a: "Kometa Brno", t: st, lg: "Extraliga", m: { "ml2|": { home: [0.55, "m:9:ml2|:home"], away: [0.45, "m:9:ml2|:away"], _l: 1000 } }, p: [], d };
+  const base = { sport: "hokej", match_id: 77, name: "Sparta - Kometa", competition: "Extraliga", home: "Sparta Praha", away: "Kometa Brno", start_ts: st, url: "", player: null };
+  const mk = (odds, sel) => ({ ...base, market: "detail", fkeys: ["tth@2|0.5"], selection: sel, line: 0.5, odds, label: "2. třetina – góly domácích", push: false });
+  const good = +(1 / pOver * 1.08).toFixed(2), weak = +(1 / pOver * 1.04).toFixed(2);
+  const c2 = { ...cfg, min_ev_derived: 0.06, kelly_fraction_derived: 0.125, max_odds_derived: 5, max_ev_derived: 0.25, one_per_match: false };
+  let r = VB.findValue([mk(good, "over")], { generated: now, games: [g], outrights: [] }, c2, now);
+  assert.strictEqual(r.tips.length, 1, "odvozený tip");
+  assert.strictEqual(r.tips[0].src, "D");
+  assert.ok(r.tips[0].ref.startsWith(`n:dp:${d.id}@2:tth:0.5:over`), r.tips[0].ref);
+  r = VB.findValue([mk(weak, "over")], { generated: now, games: [g], outrights: [] }, c2, now);
+  assert.strictEqual(r.tips.length, 0, "4 % u odvozeného trhu nestačí");
+  // přímý kurz Pinnacle má přednost před odvozeným
+  const g2 = { ...g, m: { ...g.m, "tth@2|0.5": { over: [0.5, "m:9:x:over"], under: [0.5, "m:9:x:under"], _l: 500 } } };
+  r = VB.findValue([mk(2.2, "over")], { generated: now, games: [g2], outrights: [] }, c2, now);
+  assert.strictEqual(r.tips.length, 1); assert.strictEqual(r.tips[0].src, "P");
+  console.log("OK odvozené trhy", n, "případů");
+}

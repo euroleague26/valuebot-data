@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from fair import extra, kambi, model, moves, pinnacle
+from fair import derive, extra, kambi, model, moves, pinnacle
 
 # klíč sportu -> možné názvy sportu na Pinnacle (první nalezený vyhrává)
 PIN_SPORTS = {
@@ -155,6 +155,15 @@ def main(out_dir: str = "out"):
                 n_model += 1
     log.append(f"model: exotické trhy pro {n_model} fotbalových zápasů")
 
+    # parametry odvozených trhů (jiné linie, týmové góly/body, třetiny, čtvrtiny) – skener je dopočítá sám
+    n_der = {}
+    for g in games:
+        d = derive.params(g)
+        if d:
+            g["d"] = d
+            n_der[g["s"]] = n_der.get(g["s"], 0) + 1
+    log.append("odvozené trhy: " + ", ".join(f"{k} {v}" for k, v in sorted(n_der.items())))
+
     kambi_games = {}
     for key in kambi.SPORT_PATH:
         try:
@@ -186,6 +195,9 @@ def main(out_dir: str = "out"):
         for pr in g["p"]:
             for v in pr["o"].values():
                 closing[v[1]] = [v[0], g["t"]]
+        for tag, par in (g.get("d") or {}).items():
+            if tag != "id":
+                closing[f"dp:{g['d']['id']}{tag}"] = [par, g["t"]]  # CLV odvozených trhů (fair/dmath.prob_ref)
     for o in outrights:
         if o["t"] and o["t"] > now:
             for v in o["r"].values():

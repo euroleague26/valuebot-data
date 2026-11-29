@@ -322,12 +322,96 @@ const VB = (() => {
     return [`${pre}${mk}${per}|${line}`, s];
   }
 
-  // záznam z férových kurzů; dvojitá šance a DNB se dopočítají z 1X2, pokud nejsou přímo
+  // ---- odvozené trhy z parametrů rozdělení skóre (shodné s fair/dmath.py) ----
+  // game.d = {id: zápas Pinnacle, "": celý zápas, "@6": hokej základní doba, "@1": 1. třetina/poločas, ...}
+  const MAXG = 10, FACT = [1];
+  for (let i = 1; i <= MAXG + 2; i++) FACT[i] = FACT[i - 1] * i;
+  const pois = (k, l) => (Math.exp(-l) * l ** k) / FACT[k];
+  function erf(x) { // Abramowitz–Stegun 7.1.26 (chyba < 1.5e-7)
+    const s = x < 0 ? -1 : 1, t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  const ncdf = (x) => 0.5 * (1 + erf(x / Math.SQRT2));
+  const isInt = (x) => Math.abs(x - Math.round(x)) < 1e-9;
+  function pMatrix(par) {
+    if (par._mx) return par._mx;
+    const n = MAXG + 1, ph = [], pa = [];
+    for (let i = 0; i < n; i++) { ph.push(pois(i, par.lh)); pa.push(pois(i, par.la)); }
+    const tot = ph.reduce((a, b) => a + b, 0) * pa.reduce((a, b) => a + b, 0);
+    const [wh, wd, wa] = par.w;
+    const mx = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) mx[i][j] = (ph[i] * pa[j]) / tot * (i > j ? wh : i === j ? wd : wa);
+    const e = par.e || 0;
+    if (e) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (Math.abs(i - j) === 1) {
+      const t = mx[i][j] * e; mx[i][j] -= t;
+      if (i > j) mx[i + 1][j] += t; else mx[i][j + 1] += t;
+    }
+    if (par.q !== null && par.q !== undefined) for (let i = 0; i < n; i++) {
+      const t = mx[i][i]; mx[i][i] = 0; mx[i + 1][i] += t * par.q; mx[i][i + 1] += t * (1 - par.q);
+    }
+    Object.defineProperty(par, "_mx", { value: mx, enumerable: false });
+    return mx;
+  }
+  function ouNormal(mu, sd, L) {
+    let po, pu;
+    if (isInt(L)) { po = 1 - ncdf((L + 0.5 - mu) / sd); pu = ncdf((L - 0.5 - mu) / sd); }
+    else { po = 1 - ncdf((L - mu) / sd); pu = 1 - po; }
+    const s = po + pu;
+    return s > 0 ? [po / s, pu / s] : [null, null];
+  }
+  function dProb(par, mk, line, sel) {
+    if (!par) return null;
+    const L = line === null || line === undefined || line === "" ? null : Number(line);
+    if (L !== null && !isInt(2 * L)) return null; // čtvrtinové linie ne
+    if (par.t === "N") {
+      const src = { total: "T", tth: "H", tta: "A", spread: "M" }[mk];
+      if (!src || L === null || !par[src]) return null;
+      const [mu, sd] = par[src];
+      if (mk === "spread") { const [po, pu] = ouNormal(mu, sd, -L); return { home: po, away: pu }[sel] ?? null; }
+      const [po, pu] = ouNormal(mu, sd, L);
+      return { over: po, under: pu }[sel] ?? null;
+    }
+    if (par.t !== "P") return null;
+    const mx = pMatrix(par), n = mx.length, hasQ = par.q !== null && par.q !== undefined;
+    if (mk === "ml3" || mk === "ml2") {
+      if ((mk === "ml3") === hasQ || L !== null) return null;
+      let h = 0, d = 0, a = 0;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if (i > j) h += mx[i][j]; else if (i === j) d += mx[i][j]; else a += mx[i][j]; }
+      return (mk === "ml3" ? { home: h, draw: d, away: a } : { home: h / (h + a), away: a / (h + a) })[sel] ?? null;
+    }
+    if (L === null || !["total", "tth", "tta", "spread"].includes(mk)) return null;
+    let up = 0, dn = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = mk === "total" ? i + j - L : mk === "tth" ? i - L : mk === "tta" ? j - L : i - j + L;
+      if (x > 1e-9) up += mx[i][j]; else if (x < -1e-9) dn += mx[i][j];
+    }
+    const s = up + dn;
+    if (s <= 0) return null;
+    return (mk === "spread" ? { home: up / s, away: dn / s } : { over: up / s, under: dn / s })[sel] ?? null;
+  }
+  // férový kurz trhu, který Pinnacle přímo nevypisuje (jiná linie, týmové góly, třetina, čtvrtina); zdroj "D"
+  function derivedEntry(game, key) {
+    const d = game.d, m = key.match(/^([a-z0-9]+)(@\d+)?\|(.*)$/);
+    if (!d || !m) return null;
+    const [, mk, tag = "", line] = m, par = d[tag];
+    if (!par) return null;
+    const sels = mk === "spread" || mk === "ml2" ? ["home", "away"] : mk === "ml3" ? ["home", "draw", "away"] : ["over", "under"];
+    const out = { _l: par.l ?? null, _src: "D" };
+    for (const s of sels) {
+      const p = dProb(par, mk, line, s);
+      if (p === null || p === undefined || !(p > 0)) return null;
+      out[s] = [p, `n:dp:${d.id}${tag}:${mk}:${line}:${s}`];
+    }
+    return out;
+  }
+
+  // záznam z férových kurzů; dvojitá šance a DNB se dopočítají z 1X2, jiné trhy z parametrů (derivedEntry)
   function entryOf(game, key) {
     if (game.m[key]) return game.m[key];
     const m = key.match(/^(dc|dnb)(@\d+)?\|$/);
-    if (!m) return null;
-    const e = game.m[`ml3${m[2] || ""}|`];
+    if (!m) return derivedEntry(game, key);
+    const e = entryOf(game, `ml3${m[2] || ""}|`);
     if (!e || !e.home || !e.draw || !e.away) return null;
     const [h, d, a] = [e.home, e.draw, e.away];
     const out = { _l: e._l, _src: e._src };
@@ -359,7 +443,8 @@ const VB = (() => {
   function lookupMain(game, market, line, sel, swapped) {
     const s = swapped ? FLIP[sel] || sel : sel;
     const l = market === "spread" && swapped ? -line : line;
-    const e = game.m[mkey(market, market === "total" || market === "spread" ? l : null)];
+    const key = mkey(market, market === "total" || market === "spread" ? l : null);
+    const e = game.m[key] || derivedEntry(game, key);
     return e && e[s] ? [e[s][0], e[s][1], e._l ?? null, e._src || "P"] : null; // [p, ref, limit, zdroje]
   }
 
@@ -381,6 +466,7 @@ const VB = (() => {
   function requiredEv(market, limit, cfg, src) {
     if (PROPS.has(market)) return cfg.min_ev_props;
     if (src === "M") return cfg.min_ev_model ?? cfg.min_ev_low;
+    if (src === "D") return cfg.min_ev_derived ?? cfg.min_ev_model ?? cfg.min_ev_low;
     for (const tier of cfg.ev_tiers) if (limit !== null && limit !== undefined && limit >= tier.min_limit) return tier.min_ev;
     return cfg.min_ev_low;
   }
@@ -425,9 +511,9 @@ const VB = (() => {
       if (seen.has(dk)) continue; // stejný trh z výpisu i z detailu
       seen.add(dk);
       const [p, ref, limit, src] = hit;
-      const isProp = PROPS.has(o.market), isModel = src === "M";
-      const maxOdds = isProp ? cfg.max_odds_props : isModel ? cfg.max_odds_model ?? cfg.max_odds : cfg.max_odds;
-      const maxEv = isProp ? cfg.max_ev_props : isModel ? cfg.max_ev_model ?? cfg.max_ev : cfg.max_ev;
+      const isProp = PROPS.has(o.market), isModel = src === "M", isDer = src === "D";
+      const maxOdds = isProp ? cfg.max_odds_props : isModel ? cfg.max_odds_model ?? cfg.max_odds : isDer ? cfg.max_odds_derived ?? cfg.max_odds : cfg.max_odds;
+      const maxEv = isProp ? cfg.max_ev_props : isModel ? cfg.max_ev_model ?? cfg.max_ev : isDer ? cfg.max_ev_derived ?? cfg.max_ev : cfg.max_ev;
       const ev = p * o.odds - 1;
       const minEv = requiredEv(o.market, limit, cfg, src);
       if (ev < minEv || ev > maxEv || o.odds < cfg.min_odds || o.odds > maxOdds) continue;
@@ -444,7 +530,7 @@ const VB = (() => {
       }
       const [ek, es] = String(fkey).split("#");
       const mv = es !== undefined && m.ev.m[ek] && m.ev.m[ek]._mv ? m.ev.m[ek]._mv[es] ?? null : null;
-      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, mv, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : undefined),
+      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, mv, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : isDer ? cfg.kelly_fraction_derived : undefined),
         ref, pin_name: pinName, match_score: m.score });
     }
     found.sort((x, y) => y.ev - x.ev);
@@ -576,9 +662,12 @@ const VB = (() => {
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
     one_per_match: true, detail_concurrency: 5, list_concurrency: 3,
-    detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 30, hokej: 20, basketbal: 15, "šipky": 5 },
+    detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 30, hokej: 25, basketbal: 20, "šipky": 5 },
     // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
     min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,
+    // odvozené trhy (src D): linie, týmové góly/body, třetiny a čtvrtiny dopočítané z parametrů rozdělení skóre.
+    // Ověřeno proti trhům Pinnacle (listopad 2026): průměrná odchylka ~1 pb, proto práh 6 % a ⅛ Kelly.
+    min_ev_derived: 0.06, max_ev_derived: 0.25, max_odds_derived: 5, kelly_fraction_derived: 0.125,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
     sports: {
       basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH",
@@ -590,7 +679,7 @@ const VB = (() => {
     },
   };
 
-  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, findValue, kelly, mkey, scan, startScan,
+  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, mkey, scan, startScan,
     pickDetails, requiredEv, DEFAULT_CFG };
 })();
 

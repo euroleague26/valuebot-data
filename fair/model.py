@@ -16,8 +16,13 @@ def _pois(k: int, lam: float) -> float:
 
 
 def _p_over(mu: float, line: float) -> float:
+    """P(součet > linie); u celé linie podmíněno, že nepadne přesně (vratná sázka)."""
     n = int(math.floor(line))
-    return 1.0 - sum(_pois(k, mu) for k in range(n + 1))
+    cdf = sum(_pois(k, mu) for k in range(n + 1))
+    if abs(line - n) < 1e-9:
+        eq = _pois(n, mu)
+        return (1.0 - cdf) / (1.0 - eq)
+    return 1.0 - cdf
 
 
 def _bisect(f, lo, hi, target, it=60):
@@ -38,9 +43,9 @@ def _matrix(lh: float, la: float):
     return [[ph[i] * pa[j] for j in range(MAXG + 1)] for i in range(MAXG + 1)]
 
 
-def score_matrix(p_home: float, p_draw: float, p_away: float, line: float, p_over: float):
-    """Matice P(skóre i:j) kalibrovaná na férové 1X2 a počet gólů."""
-    mu = _bisect(lambda m: _p_over(m, line), 0.05, 9.0, p_over)
+def score_params(p_home: float, p_draw: float, p_away: float, line: float, p_over: float):
+    """Parametry matice skóre kalibrované na férové 1X2 a počet gólů: (lh, la, [wh, wd, wa])."""
+    mu = _bisect(lambda m: _p_over(m, line), 0.05, 12.0, p_over)
     target = p_home / (p_home + p_away)
 
     def ratio(d):
@@ -51,16 +56,22 @@ def score_matrix(p_home: float, p_draw: float, p_away: float, line: float, p_ove
         return h / (h + a)
 
     d = _bisect(ratio, -mu * 0.98, mu * 0.98, target)
-    mx = _matrix((mu + d) / 2, (mu - d) / 2)
+    lh, la = (mu + d) / 2, (mu - d) / 2
+    mx = _matrix(lh, la)
     tot = sum(map(sum, mx))
     mx = [[v / tot for v in row] for row in mx]
     h = sum(mx[i][j] for i in range(MAXG + 1) for j in range(MAXG + 1) if i > j)
     dr = sum(mx[i][i] for i in range(MAXG + 1))
     a = 1 - h - dr
-    for i in range(MAXG + 1):
-        for j in range(MAXG + 1):
-            mx[i][j] *= (p_home / h) if i > j else ((p_draw / dr) if i == j else (p_away / a))
-    return mx
+    return lh, la, [p_home / h, p_draw / dr, p_away / a]
+
+
+def score_matrix(p_home: float, p_draw: float, p_away: float, line: float, p_over: float):
+    """Matice P(skóre i:j) kalibrovaná na férové 1X2 a počet gólů."""
+    lh, la, (wh, wd, wa) = score_params(p_home, p_draw, p_away, line, p_over)
+    mx = _matrix(lh, la)
+    tot = sum(map(sum, mx))
+    return [[v / tot * (wh if i > j else (wd if i == j else wa)) for j, v in enumerate(row)] for i, row in enumerate(mx)]
 
 
 def derive(game: dict) -> dict:
