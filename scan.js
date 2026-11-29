@@ -272,6 +272,28 @@ const VB = (() => {
         }
         continue;
       }
+      // NHL: kanadské body a asistence hráče (v detailu zápasu), "Získá bod"/"Nezíská bod" = více/méně než 0.5
+      if (sport === "hokej" && k === "0" && (type === "TOTAL_PLAYER_POINTS" || type === "TOTAL_ASSIST_PLAYER")) {
+        const mkt = type === "TOTAL_PLAYER_POINTS" ? "player_points" : "player_assists";
+        for (const b of t.boxes || []) {
+          const player = (b.name || "").trim();
+          if (!player || player === "undefined") continue;
+          for (const c of b.cells || []) {
+            if (c.active === false || !(c.odd > 1)) continue;
+            const nm = (c.name || "").trim();
+            let sel, line;
+            if (/^Získá (bod|asistenci)$/.test(nm)) { sel = "over"; line = 0.5; }
+            else if (/^Nezíská (bod|asistenci)$/.test(nm)) { sel = "under"; line = 0.5; }
+            else { const ou = OU(nm); if (!ou) continue; [sel, line] = ou; }
+            const key = `${mkt}|${player}|${line}|${sel}`;
+            const prev = ppBest.get(key);
+            if (prev && prev.odds >= +c.odd) continue;
+            ppBest.set(key, { ...base, market: mkt, player, line, selection: sel, odds: +c.odd,
+              label: `${mkt === "player_points" ? "Kanadské body" : "Asistence"} ${player}: ${sel === "over" ? "více" : "méně"} než ${line}`, table: t.eventStatId });
+          }
+        }
+        continue;
+      }
       // tenis: handicapy a součty na Tipsportu jsou v gamech -> jen dceřiný zápas Pinnacle (g_).
       // Hlavní zápas Pinnacle má linie v setech (spread ±1.5 = aspoň jeden set), záměna dávala falešné value.
       const corner = /CORNER/.test(type), pre = corner ? ["c_"] : tennis ? ["g_"] : [""];
@@ -534,7 +556,8 @@ const VB = (() => {
 
   // ---- výpočet ----
   const mkey = (market, line) => (line === null || line === undefined ? `${market}|` : `${market}|${Number(line)}`);
-  const PROPS = new Set(["scorer", "player_points"]);
+  const PROPS = new Set(["scorer", "player_points", "player_assists"]);
+  const LINE_PROPS = new Set(["player_points", "player_assists"]); // props s linií (over/under)
   const FLIP = { home: "away", away: "home" };
 
   function lookupMain(game, market, line, sel, swapped) {
@@ -565,7 +588,7 @@ const VB = (() => {
     const byName = new Map();
     for (const pr of game.p || []) {
       if (pr.k !== kind) continue;
-      if (kind === "player_points" && (pr.l === null || line === null)) continue;
+      if (LINE_PROPS.has(kind) && (pr.l === null || line === null)) continue;
       if (byName.has(pr.pl)) { byName.get(pr.pl).push(pr); continue; }
       byName.set(pr.pl, [pr]);
       const s = nameSimilarity(player, pr.pl, al);
@@ -574,14 +597,15 @@ const VB = (() => {
     }
     if (!best || best[0] < 0.85 || best[0] - second < 0.05) return null;
     const props = byName.get(best[1]);
-    if (kind !== "player_points") {
+    if (!LINE_PROPS.has(kind)) {
       const o = props[0].o[sel];
       return o ? [o[0], o[1], props[0].lim ?? null, best[1], "P"] : null;
     }
     const exact = props.find((pr) => Math.abs(pr.l - line) < 1e-9);
     if (exact) { const o = exact.o[sel]; return o ? [o[0], o[1], exact.lim ?? null, best[1], "P"] : null; }
-    // jiná linie: jen poloviční linie a nejvýš pp_alt_max_sd směrodatné odchylky od linie Pinnacle
-    if (!cfg || !(cfg.pp_alt_max_sd > 0) || Math.abs(2 * line - Math.round(2 * line)) > 1e-9 || Number.isInteger(line)) return null;
+    // jiná linie: jen body hráčů v basketu (normální rozdělení), poloviční linie, nejvýš pp_alt_max_sd od linie Pinnacle.
+    // Hokej (0.5/1.5 bodu) má malé počty, normální přiblížení neplatí -> jen přesná linie.
+    if (kind !== "player_points" || game.s !== "basketbal" || !cfg || !(cfg.pp_alt_max_sd > 0) || Math.abs(2 * line - Math.round(2 * line)) > 1e-9 || Number.isInteger(line)) return null;
     const near = props.filter((pr) => pr.o.over && pr.o.under && !Number.isInteger(pr.l)).sort((a, b) => Math.abs(a.l - line) - Math.abs(b.l - line))[0];
     if (!near) return null;
     const pOver = near.o.over[0], mu = ppMu(near.l, pOver), sd = Math.sqrt(PP_K * Math.max(mu, 1));

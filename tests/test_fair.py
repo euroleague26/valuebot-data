@@ -66,3 +66,14 @@ class Build(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Specials(unittest.TestCase):
+    def test_nhl_player_props(self):
+        from fair.pinnacle import classify_special as c
+        ou = ["Over", "Under"]
+        self.assertEqual(c("Auston Matthews Total Points", ou), ("player_points", "Auston Matthews"))
+        self.assertEqual(c("Connor McDavid Total Assists", ou), ("player_assists", "Connor McDavid"))
+        self.assertEqual(c("Matt Coronato Total Goals", ou), ("scorer_ou", "Matt Coronato"))
+        self.assertIsNone(c("Colorado Avalanche Goals", ou))
+        self.assertIsNone(c("Sergei Bobrovsky Total Saves", ou))

@@ -328,6 +328,30 @@ console.log("OK jeden tip na zápas");
   assert.ok(r.tips.some((t) => t.selection === "under"), "under 15.5 @2.3 je value: " + JSON.stringify(r.tips.map((t) => t.selection)));
   console.log("OK body hráčů NBA");
 
+  // NHL kanadské body a asistence (Tipsport detail 30. 11.): "Získá bod"/"Nezíská bod" = 0.5; jen přesná linie Pinnacle
+  const hdet = { eventTables: [
+    { eventStatId: "TOTAL_PLAYER_POINTS-1/0", name: "Počet kanadských bodů hráče v zápasu včetně prodloužení", boxes: [
+      { name: "Forsberg Filip", cells: [{ name: "Získá bod", odd: 1.62, active: true }, { name: "Nezíská bod", odd: 2.2, active: true }] }] },
+    { eventStatId: "TOTAL_ASSIST_PLAYER-1/0", name: "Počet asistencí hráče v zápasu včetně prodloužení", boxes: [
+      { name: "Josi Roman", cells: [{ name: "Méně než 0.5", odd: 1.94, active: true }, { name: "Více než 0.5", odd: 1.85, active: true }] }] },
+  ] };
+  const hb = { sport: "hokej", match_id: 95, name: "Nashville Predators - Ottawa Senators", competition: "NHL", home: "Nashville Predators", away: "Ottawa Senators", start_ts: st, url: "", player: null };
+  const hd = VB.parseDetail(hdet, hb).filter((o) => o.market.startsWith("player_"));
+  assert.deepStrictEqual(hd.map((o) => `${o.market}|${o.player}|${o.selection}|${o.line}`).sort(),
+    ["player_assists|Josi Roman|over|0.5", "player_assists|Josi Roman|under|0.5", "player_points|Forsberg Filip|over|0.5", "player_points|Forsberg Filip|under|0.5"]);
+  const hg = { s: "hokej", h: "Nashville Predators", a: "Ottawa Senators", t: st, lg: "NHL", m: { "ml2|": { home: [0.5, "a"], away: [0.5, "b"], _l: 1000 } },
+    p: [{ k: "player_points", pl: "Filip Forsberg", l: 0.5, lim: 250, o: { over: [0.66, "p:7:1"], under: [0.34, "p:7:2"] } },
+        { k: "player_assists", pl: "Roman Josi", l: 0.5, lim: 250, o: { over: [0.5, "p:8:1"], under: [0.5, "p:8:2"] } }] };
+  r = VB.findValue(hd, { generated: now, games: [hg], outrights: [] }, { ...VB.DEFAULT_CFG, ...cfg, one_per_match: false, min_ev_props: 0.03 }, now);
+  const hk = r.all.map((t) => `${t.market}|${t.selection}|${t.src}|${(t.ev * 100).toFixed(1)}`).sort();
+  // Forsberg získá bod 1.62 × 0.66 = +6.9 %; Josi asistence ano 1.85 × 0.5 = −7.5 %, ne 1.94 × 0.5 = −3 % -> nic
+  assert.deepStrictEqual(hk, ["player_points|over|P|6.9"], JSON.stringify(hk));
+  // hokejová jiná linie (1.5) se nedopočítává
+  r = VB.findValue([{ ...hb, market: "player_points", player: "Forsberg Filip", line: 1.5, selection: "under", odds: 1.5 }], { generated: now, games: [hg], outrights: [] },
+    { ...VB.DEFAULT_CFG, ...cfg, min_ev_props_derived: -1 }, now);
+  assert.strictEqual(r.all.length, 0, "hokej jiná linie");
+  console.log("OK NHL body a asistence hráčů");
+
   // výpis: zápasy s živými sázkami (inLive) se nesmí zahodit – je to NBA, NHL, top fotbal (dřív skener NBA vůbec neviděl)
   const lvo = VB.parseOffers(payload("WINNER_FINAL_DECISION", [{ ...tm(91, "New York Knicks", "Atlanta Hawks", [{ oppsTab: [opp("1", 1.39, "New York Knicks"), opp("2", 2.98, "Atlanta Hawks")] }]), inLive: true }]),
     "ml2", "WINNER_FINAL_DECISION", "basketbal");
