@@ -321,3 +321,114 @@ def merge(games: list[dict], sm_games: list[dict], ka_events: list[dict], log: l
                f"zahozeno pro odchylku od Pinnacle {dropped}, "
                f"jen Smarkets {len(added)} zápasů")
     return games + added
+
+
+# ---------------------------------------------------------------- Kalshi: body hráčů NBA
+# Série KXNBAPTSPROT (při nenastoupení hráče se pozice vrací – stejně jako Tipsport) a KXNBAPTS.
+# Trh "Jméno Příjmení: 20+" = více než 19.5 bodu. Kalshi bere jen ~50 hráčů a likvidita kolísá -> jen úzké rozpětí.
+NBA_ABBR = {
+    "ATL": "Atlanta Hawks", "BOS": "Boston Celtics", "BKN": "Brooklyn Nets", "CHA": "Charlotte Hornets",
+    "CHI": "Chicago Bulls", "CLE": "Cleveland Cavaliers", "DAL": "Dallas Mavericks", "DEN": "Denver Nuggets",
+    "DET": "Detroit Pistons", "GSW": "Golden State Warriors", "GS": "Golden State Warriors", "HOU": "Houston Rockets",
+    "IND": "Indiana Pacers", "LAC": "Los Angeles Clippers", "LAL": "Los Angeles Lakers", "MEM": "Memphis Grizzlies",
+    "MIA": "Miami Heat", "MIL": "Milwaukee Bucks", "MIN": "Minnesota Timberwolves", "NOP": "New Orleans Pelicans",
+    "NO": "New Orleans Pelicans", "NYK": "New York Knicks", "NY": "New York Knicks", "OKC": "Oklahoma City Thunder",
+    "ORL": "Orlando Magic", "PHI": "Philadelphia 76ers", "PHX": "Phoenix Suns", "POR": "Portland Trail Blazers",
+    "SAC": "Sacramento Kings", "SAS": "San Antonio Spurs", "SA": "San Antonio Spurs", "TOR": "Toronto Raptors",
+    "UTA": "Utah Jazz", "UTAH": "Utah Jazz", "WAS": "Washington Wizards", "WSH": "Washington Wizards",
+}
+KA_PP_SERIES = ("KXNBAPTSPROT", "KXNBAPTS")  # pořadí = přednost
+KA_PP_MAX_SPREAD = 0.04
+KA_PP_RE = re.compile(r"^\s*(.+?):\s*(\d+)\+\s*$")
+
+
+def _nba_teams(event_ticker: str):
+    """'KXNBAPTS-26NOV11WASIND' -> ('Washington Wizards', 'Indiana Pacers') nebo None."""
+    m = re.search(r"-\d{2}[A-Z]{3}\d{2}([A-Z]+)$", event_ticker)
+    if not m:
+        return None
+    s = m.group(1)
+    for i in range(2, len(s) - 1):
+        a, b = s[:i], s[i:]
+        if a in NBA_ABBR and b in NBA_ABBR:
+            return NBA_ABBR[a], NBA_ABBR[b]
+    return None
+
+
+def parse_kalshi_pp(markets: list[dict], series: str) -> list[dict]:
+    out = []
+    for m in markets:
+        mm = KA_PP_RE.match(m.get("yes_sub_title") or "")
+        teams = _nba_teams(m.get("event_ticker") or "")
+        day = _ka_date(m.get("event_ticker") or "")
+        if not mm or not teams or day is None:
+            continue
+        try:
+            bid, ask = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
+        except ValueError:
+            continue
+        if bid <= 0 or ask <= 0 or ask - bid > KA_PP_MAX_SPREAD:
+            continue
+        mid = (bid + ask) / 2
+        if not 0.04 <= mid <= 0.96:
+            continue
+        out.append({"series": series, "teams": teams, "day_ts": day, "player": mm.group(1).strip(),
+                    "line": int(mm.group(2)) - 0.5, "p_over": mid, "spread": ask - bid, "ticker": m["ticker"]})
+    return out
+
+
+def kalshi_player_points(client: Client | None = None, log: list | None = None) -> list[dict]:
+    c = client or Client({"Accept": "application/json"})
+    log = log if log is not None else []
+    best = {}
+    for st in KA_PP_SERIES:
+        mks, cursor = [], None
+        for _ in range(8):
+            url = f"{KA}/markets?status=open&limit=1000&series_ticker={st}" + (f"&cursor={cursor}" if cursor else "")
+            try:
+                j = c.get_json(url)
+            except Exception as e:
+                log.append(f"kalshi body hráčů {st}: {str(e)[:60]}")
+                break
+            mks += j.get("markets", [])
+            cursor = j.get("cursor")
+            if not cursor:
+                break
+        got = parse_kalshi_pp(mks, st)
+        for p in got:
+            k = (p["teams"], p["day_ts"], p["player"].lower(), p["line"])
+            best.setdefault(k, p)  # PROT má přednost (je v pořadí první)
+        log.append(f"kalshi body hráčů {st}: {len(mks)} trhů, likvidních {len(got)}")
+    return list(best.values())
+
+
+def merge_player_points(games: list[dict], kprops: list[dict], log: list) -> None:
+    """Doplní body hráčů NBA z Kalshi tam, kde Pinnacle danou linii nemá (zdroj "K").
+    Kde ji má, Kalshi se nepřidá, jen se změří shoda (log) – podle ní se pozná, jak moc Kalshi věřit."""
+    added = same = 0
+    devs = []
+    for kp in kprops:
+        cand = [g for g in games if g["s"] == "basketbal" and (g.get("lg") or "").upper().startswith("NBA")
+                and kp["day_ts"] - 12 * 3600 <= g["t"] <= kp["day_ts"] + 36 * 3600
+                and {g["h"], g["a"]} == set(kp["teams"])]
+        if len(cand) != 1:
+            continue
+        g = cand[0]
+        pin = [pr for pr in g["p"] if pr["k"] == "player_points" and pr.get("src", "P") == "P"
+               and name_similarity(kp["player"], pr["pl"]) >= 0.85]
+        exact = [pr for pr in pin if pr["l"] is not None and abs(pr["l"] - kp["line"]) < 1e-9]
+        if exact:
+            same += 1
+            devs.append(kp["p_over"] - exact[0]["o"]["over"][0])
+            continue
+        if any(pr.get("src") == "K" and name_similarity(kp["player"], pr["pl"]) >= 0.85 and abs(pr["l"] - kp["line"]) < 1e-9
+               for pr in g["p"]):
+            continue
+        ref = f"k:{kp['ticker']}"
+        g["p"].append({"k": "player_points", "pl": kp["player"], "l": kp["line"], "lim": None, "src": "K",
+                       "o": {"over": [round(kp["p_over"], 4), ref + ":yes"], "under": [round(1 - kp["p_over"], 4), ref + ":no"]}})
+        added += 1
+    md = sum(abs(d) for d in devs) / len(devs) * 100 if devs else 0
+    bias = sum(devs) / len(devs) * 100 if devs else 0
+    log.append(f"kalshi body hráčů: přidáno {added}, shodná linie s Pinnacle {same} "
+               f"(průměrná odchylka {md:.1f} pb, posun {bias:+.1f} pb)")

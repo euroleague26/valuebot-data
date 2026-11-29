@@ -101,6 +101,25 @@ class Merge(unittest.TestCase):
         self.assertAlmostEqual(out[0]["m"]["ml2|"]["home"][0], 0.2233, places=5)
         self.assertIn("zahozeno pro odchylku od Pinnacle 1", log[-1])
 
+    def test_kalshi_player_points(self):
+        mk = lambda t, sub, bid, ask, ev="KXNBAPTSPROT-26NOV30SACMIN": {"ticker": t, "event_ticker": ev, "yes_sub_title": sub,
+                                                                        "yes_bid_dollars": str(bid), "yes_ask_dollars": str(ask)}
+        got = extra.parse_kalshi_pp([mk("T1", "Keegan Murray: 15+", 0.55, 0.58), mk("T2", "Zach LaVine: 20+", 0.30, 0.40),
+                                     mk("T3", "Bones Hyland: 15+", 0.47, 0.50), mk("T4", "Nobody: 10+", 0.5, 0.52, "KXNBAPTS-26NOV30XXXYYY")],
+                                    "KXNBAPTSPROT")
+        self.assertEqual([(p["player"], p["line"]) for p in got], [("Keegan Murray", 14.5), ("Bones Hyland", 14.5)])  # LaVine: široké rozpětí
+        self.assertEqual(got[0]["teams"], ("Sacramento Kings", "Minnesota Timberwolves"))
+        start = got[0]["day_ts"] + 26 * 3600
+        g = {"s": "basketbal", "h": "Sacramento Kings", "a": "Minnesota Timberwolves", "t": start, "lg": "NBA", "m": {},
+             "p": [{"k": "player_points", "pl": "Bones Hyland", "l": 14.5, "lim": 250, "o": {"over": [0.481, "p:1"], "under": [0.519, "p:2"]}}]}
+        log = []
+        extra.merge_player_points([g], got, log)
+        ks = [p for p in g["p"] if p.get("src") == "K"]
+        self.assertEqual([(p["pl"], p["l"]) for p in ks], [("Keegan Murray", 14.5)])  # Hyland má Pinnacle -> jen porovnání
+        self.assertAlmostEqual(ks[0]["o"]["over"][0], 0.565, places=4)
+        self.assertEqual(ks[0]["o"]["over"][1], "k:T1:yes")
+        self.assertIn("přidáno 1, shodná linie s Pinnacle 1", log[-1])
+
     def test_kalshi_date(self):
         self.assertEqual(datetime.fromtimestamp(extra._ka_date("KXNHLGAME-26DEC04SEAANA"), timezone.utc).date().isoformat(), "2026-12-04")
         self.assertEqual(extra._ka_sport("KXNHLGAME"), "hokej")

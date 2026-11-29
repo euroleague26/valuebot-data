@@ -144,6 +144,11 @@ def main(out_dir: str = "out"):
         ka = []
         log.append(f"kalshi: chyba {str(e)[:60]}")
     games = extra.merge(games, sm, ka, log)
+    # body hráčů NBA z Kalshi (jen linie, které Pinnacle nemá)
+    try:
+        extra.merge_player_points(games, extra.kalshi_player_points(log=log), log)
+    except Exception as e:
+        log.append(f"kalshi body hráčů: chyba {str(e)[:60]}")
 
     # exotické fotbalové trhy z modelu skóre (po sloučení zdrojů)
     n_model = 0

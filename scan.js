@@ -589,24 +589,27 @@ const VB = (() => {
     for (const pr of game.p || []) {
       if (pr.k !== kind) continue;
       if (LINE_PROPS.has(kind) && (pr.l === null || line === null)) continue;
-      if (byName.has(pr.pl)) { byName.get(pr.pl).push(pr); continue; }
-      byName.set(pr.pl, [pr]);
+      const nk = normalize(pr.pl); // Pinnacle i Kalshi pro stejného hráče = jedna skupina
+      if (byName.has(nk)) { byName.get(nk).push(pr); continue; }
+      byName.set(nk, [pr]);
       const s = nameSimilarity(player, pr.pl, al);
-      if (!best || s > best[0]) { second = best ? best[0] : second; best = [s, pr.pl]; }
+      if (!best || s > best[0]) { second = best ? best[0] : second; best = [s, nk, pr.pl]; }
       else if (s > second) second = s;
     }
     if (!best || best[0] < 0.85 || best[0] - second < 0.05) return null;
     const props = byName.get(best[1]);
+    best[1] = best[2]; // dál se používá jméno hráče
     if (!LINE_PROPS.has(kind)) {
       const o = props[0].o[sel];
       return o ? [o[0], o[1], props[0].lim ?? null, best[1], "P"] : null;
     }
-    const exact = props.find((pr) => Math.abs(pr.l - line) < 1e-9);
-    if (exact) { const o = exact.o[sel]; return o ? [o[0], o[1], exact.lim ?? null, best[1], "P"] : null; }
+    // přesná linie: přednost Pinnacle před Kalshi (src "K")
+    const exact = props.filter((pr) => Math.abs(pr.l - line) < 1e-9).sort((a, b) => (a.src === "K") - (b.src === "K"))[0];
+    if (exact) { const o = exact.o[sel]; return o ? [o[0], o[1], exact.lim ?? null, best[1] + (exact.src === "K" ? " (Kalshi)" : ""), exact.src || "P"] : null; }
     // jiná linie: jen body hráčů v basketu (normální rozdělení), poloviční linie, nejvýš pp_alt_max_sd od linie Pinnacle.
     // Hokej (0.5/1.5 bodu) má malé počty, normální přiblížení neplatí -> jen přesná linie.
     if (kind !== "player_points" || game.s !== "basketbal" || !cfg || !(cfg.pp_alt_max_sd > 0) || Math.abs(2 * line - Math.round(2 * line)) > 1e-9 || Number.isInteger(line)) return null;
-    const near = props.filter((pr) => pr.o.over && pr.o.under && !Number.isInteger(pr.l)).sort((a, b) => Math.abs(a.l - line) - Math.abs(b.l - line))[0];
+    const near = props.filter((pr) => pr.src !== "K" && pr.o.over && pr.o.under && !Number.isInteger(pr.l)).sort((a, b) => Math.abs(a.l - line) - Math.abs(b.l - line))[0];
     if (!near) return null;
     const pOver = near.o.over[0], mu = ppMu(near.l, pOver), sd = Math.sqrt(PP_K * Math.max(mu, 1));
     const distSd = Math.abs(line - near.l) / sd;
@@ -622,7 +625,7 @@ const VB = (() => {
 
   // Hranice EV podle spolehlivosti férového kurzu: čím vyšší limit Pinnacle, tím přesnější kurz.
   function requiredEv(market, limit, cfg, src) {
-    if (PROPS.has(market)) return src === "D" ? cfg.min_ev_props_derived ?? cfg.min_ev_derived : cfg.min_ev_props;
+    if (PROPS.has(market)) return src === "D" ? cfg.min_ev_props_derived ?? cfg.min_ev_derived : src === "K" ? cfg.min_ev_props_kalshi ?? 0.06 : cfg.min_ev_props;
     if (src === "M") return cfg.min_ev_model ?? cfg.min_ev_low;
     if (src === "D") return cfg.min_ev_derived ?? cfg.min_ev_model ?? cfg.min_ev_low;
     for (const tier of cfg.ev_tiers) if (limit !== null && limit !== undefined && limit >= tier.min_limit) return tier.min_ev;
@@ -644,7 +647,7 @@ const VB = (() => {
     for (const g of fair.games) (bySport[g.s] = bySport[g.s] || []).push(g);
     const cache = new Map(), kcache = new Map(), found = [], unmatched = {}, seen = new Set();
     let kambiFiltered = 0;
-    const ppStat = { exact: 0, alt: 0, none: 0 }; // body hráčů: shoda linie / jiná linie / hráč nebo zápas bez Pinnacle
+    const ppStat = { exact: 0, alt: 0, kalshi: 0, none: 0 }; // body hráčů: shoda linie / jiná linie / hráč nebo zápas bez Pinnacle
     for (const o of offers) {
       if (o.start_ts - now < cfg.min_minutes_to_start * 60) continue;
       if (o.market === "outright") continue; // Pinnacle závody bez přihlášení nenabízí
@@ -654,7 +657,7 @@ const VB = (() => {
       let hit, pinName = `${m.ev.h} - ${m.ev.a}`, fkey;
       if (PROPS.has(o.market)) {
         hit = lookupProp(m.ev, o.market, o.player, o.line, o.selection, cfg.aliases, cfg);
-        if (o.market === "player_points") ppStat[hit ? (hit[4] === "D" ? "alt" : "exact") : "none"]++;
+        if (o.market === "player_points") ppStat[hit ? (hit[4] === "D" ? "alt" : hit[4] === "K" ? "kalshi" : "exact") : "none"]++;
         if (hit) { pinName += ` / ${hit[3]}`; hit = [hit[0], hit[1], hit[2], hit[4]]; }
         fkey = `${o.market}|${o.player}|${o.line}|${o.selection}`; // i výběr: jinak by "méně" za "více" vypadlo jako duplicita
       } else if (o.market === "detail") {
@@ -696,7 +699,7 @@ const VB = (() => {
       }
       const [ek, es] = String(fkey).split("#");
       const mv = es !== undefined && m.ev.m[ek] && m.ev.m[ek]._mv ? m.ev.m[ek]._mv[es] ?? null : null;
-      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, mv, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : isDer ? cfg.kelly_fraction_derived : undefined),
+      found.push({ ...o, prob: p, fair_odds: 1 / p, ev, min_ev: minEv, pin_limit: limit, src, mv, stake: kelly(p, o.odds, cfg, isModel ? cfg.kelly_fraction_model : isDer ? cfg.kelly_fraction_derived : src === "K" ? cfg.kelly_fraction_kalshi ?? 0.125 : undefined),
         ref, pin_name: pinName, match_score: m.score, d: dinfo && { p_model: +dinfo.p_model.toFixed(4), resid: +dinfo.resid.toFixed(4), dist_sd: dinfo.dist_sd === null ? null : +dinfo.dist_sd.toFixed(2), anchor: dinfo.anchor } });
     }
     found.sort((x, y) => y.ev - x.ev);
@@ -820,7 +823,7 @@ const VB = (() => {
     const res = findValue(offers, fair, cfg, Date.now() / 1000);
     const pp = res.pp;
     // do posledního řádku logu (skill zobrazuje jen ten)
-    const ppTxt = `body hráčů ${pp.exact} přesně / ${pp.alt} jiná linie / ${pp.none} bez Pinnacle`;
+    const ppTxt = `body hráčů ${pp.exact} přesně / ${pp.alt} jiná linie / ${pp.kalshi} Kalshi / ${pp.none} bez zdroje`;
     if (log.length && /^detail:/.test(log[log.length - 1])) log[log.length - 1] += ` | ${ppTxt}`; else log.push(ppTxt);
     return { ...res, log, offers: offers.length, fair_age_min: Math.round((Date.now() / 1000 - fair.generated) / 60) };
   }
@@ -852,6 +855,8 @@ const VB = (() => {
     derived_sd_alpha: 0.5, derived_max_sd: 1.0, derived_unanchored_sd: 0.2,
     // body hráčů NBA na jiné linii než Pinnacle: nejvýš 0.5 sd (~3 body), práh 5 %, ⅛ Kelly; až 3 hráči na zápas
     pp_alt_max_sd: 0.5, min_ev_props_derived: 0.05, props_per_match: 3,
+    // body hráčů NBA jen z Kalshi (Pinnacle je nemá): méně jistý zdroj -> práh 6 %, ⅛ Kelly
+    min_ev_props_kalshi: 0.06, kelly_fraction_kalshi: 0.125,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
     sports: {
       basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH",

@@ -45,7 +45,8 @@ class Build(unittest.TestCase):
              mock.patch.object(pinnacle.PinnacleGuest, "sport_data", lambda self, sid: DATA[sid]), \
              mock.patch.object(kambi, "fetch", side_effect=Exception("x")), \
              mock.patch.object(extra, "smarkets_games", return_value=[]), \
-             mock.patch.object(extra, "kalshi_events", return_value=[]):
+             mock.patch.object(extra, "kalshi_events", return_value=[]), \
+             mock.patch.object(extra, "kalshi_player_points", return_value=[]):
             d = tempfile.mkdtemp()
             build_fair.main(d)
             fair = json.load(open(os.path.join(d, "fair.json")))

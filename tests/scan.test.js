@@ -300,7 +300,7 @@ console.log("OK jeden tip na zápas");
   assert.strictEqual(r.tips[0].src, "D");
   assert.strictEqual(r.tips[0].ref, "n:pp:500:15.51:15.5:17.5:under");
   assert.ok(r.tips[0].prob < VB.ppProb(15.5, 0.49104, 17.5, "under"), "pojistka snižuje pravděpodobnost");
-  assert.deepStrictEqual(r.pp, { exact: 0, alt: 1, none: 0 });
+  assert.deepStrictEqual(r.pp, { exact: 0, alt: 1, kalshi: 0, none: 0 });
   // 6 bodů od linie (~1 sd) -> nebere se
   r = VB.findValue([po("Brooks Dillon", 21.5, "under", 1.3)], fn, { ...cfgP, min_ev_props_derived: -1 }, now);
   assert.strictEqual(r.all.length, 0, "Brooks 21.5 je moc daleko");
@@ -326,6 +326,19 @@ console.log("OK jeden tip na zápas");
   // obě strany téže linie se posuzují zvlášť (dřív "méně" vypadlo jako duplicita "více")
   r = VB.findValue([po("Brooks Dillon", 15.5, "over", 1.5), po("Brooks Dillon", 15.5, "under", 2.3)], fn, cfgP, now);
   assert.ok(r.tips.some((t) => t.selection === "under"), "under 15.5 @2.3 je value: " + JSON.stringify(r.tips.map((t) => t.selection)));
+  // Kalshi (src K): hráč, kterého Pinnacle nemá; přesná linie, práh 6 %, ⅛ Kelly; Pinnacle má na stejné linii přednost
+  const gk = { ...gn, p: [...gn.p, { k: "player_points", pl: "Kyle Filipowski", l: 14.5, lim: null, src: "K", o: { over: [0.5, "k:T1:yes"], under: [0.5, "k:T1:no"] } },
+    { k: "player_points", pl: "Dillon Brooks", l: 15.5, lim: null, src: "K", o: { over: [0.4, "k:T2:yes"], under: [0.6, "k:T2:no"] } }] };
+  const fk2 = { generated: now, games: [gk], outrights: [] };
+  r = VB.findValue([po("Filipowski Kyle", 14.5, "over", 2.2)], fk2, cfgP, now);
+  assert.strictEqual(r.tips.length, 1); assert.strictEqual(r.tips[0].src, "K"); assert.strictEqual(r.tips[0].ref, "k:T1:yes");
+  assert.strictEqual(r.tips[0].stake, VB.kelly(0.5, 2.2, cfgP, 0.125));
+  r = VB.findValue([po("Filipowski Kyle", 14.5, "over", 2.08)], fk2, cfgP, now);
+  assert.strictEqual(r.tips.length, 0, "4 % u Kalshi nestačí");
+  r = VB.findValue([po("Brooks Dillon", 15.5, "over", 2.2)], fk2, cfgP, now);
+  assert.strictEqual(r.tips[0].src, "P", "Pinnacle má přednost před Kalshi");
+  r = VB.findValue([po("Filipowski Kyle", 16.5, "over", 3)], fk2, { ...cfgP, min_ev_props_derived: -1 }, now);
+  assert.strictEqual(r.all.length, 0, "z Kalshi se jiné linie nedopočítávají");
   console.log("OK body hráčů NBA");
 
   // NHL kanadské body a asistence (Tipsport detail 30. 11.): "Získá bod"/"Nezíská bod" = 0.5; jen přesná linie Pinnacle
