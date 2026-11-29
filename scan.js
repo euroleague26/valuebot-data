@@ -838,7 +838,7 @@ const VB = (() => {
     },
   };
 
-  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, ppProb, lookupProp, robustDerived, mkey, scan, startScan,
+  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, ppProb, lookupProp, robustDerived, fetchTipsport, fetchDetails, mkey, scan, startScan,
     pickDetails, requiredEv, DEFAULT_CFG };
 })();
 
