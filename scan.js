@@ -167,7 +167,9 @@ const VB = (() => {
   function parseOffers(payload, market, view, sport) {
     const out = [];
     for (const [comp, m] of iterMatches(payload, view)) {
-      if (m.inLive) continue;
+      // inLive neznamená "hraje se", ale "bude i v živých sázkách" (NBA, NHL, top fotbal…) – nefiltrovat.
+      // Začaté zápasy vyřadí čas začátku (findValue: min_minutes_to_start).
+      if (Date.parse(m.dateClosed) <= Date.now()) continue;
       const home = m.participantHome, away = m.participantVisiting;
       const base = { sport, match_id: m.id, name: m.nameFull || `${home} - ${away}`, competition: comp.name || "",
         home, away, start_ts: Date.parse(m.dateClosed) / 1000, url: "https://www.tipsport.cz" + (m.url || ""), player: null };
