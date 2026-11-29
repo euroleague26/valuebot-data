@@ -61,7 +61,7 @@ class Merge(unittest.TestCase):
                "m": {("ml3", None): {"probs": {"home": 0.4, "draw": 0.3, "away": 0.3}, "refs": {"home": "s:1", "draw": "s:2", "away": "s:3"}}}}]
         day = datetime.fromtimestamp(START, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
         ka = [{"sport": "hokej", "day_ts": day, "event": "KXNHLGAME-X",
-               "outcomes": {"Anaheim": (0.64, "k:1"), "Seattle": (0.36, "k:2")}}]
+               "outcomes": {"Anaheim": (0.63, "k:1"), "Seattle": (0.37, "k:2")}}]
         log = []
         out = extra.merge(games, sm, ka, log)
         ars = out[0]["m"]["ml3|"]
@@ -70,11 +70,36 @@ class Merge(unittest.TestCase):
         self.assertEqual(ars["_src"], "P+S")
         self.assertEqual(ars["home"][1], "r1")  # ref zůstává z Pinnacle
         sea = out[1]["m"]["ml2|"]
-        self.assertAlmostEqual(sea["home"][0], (2 * 0.40 + 1 * 0.36) / 3, places=5)
+        self.assertAlmostEqual(sea["home"][0], (2 * 0.40 + 1 * 0.37) / 3, places=5)
         self.assertEqual(sea["_src"], "P+K")
         self.assertEqual(len(out), 3)  # Sparta-Slavia doplněno jen ze Smarkets
         self.assertEqual(out[2]["m"]["ml3|"]["_src"], "S")
         self.assertIsNone(out[2]["m"]["ml3|"]["_l"])
+
+    def test_kalshi_wrong_league_and_outlier(self):
+        # 29. 11. 2026: NBA Sacramento Kings - Minnesota (Pinnacle 22.3 %, limit 3000) dostal i univerzitní Kalshi
+        nba = {"s": "basketbal", "h": "Sacramento Kings", "a": "Minnesota Timberwolves", "t": START, "lg": "NBA", "p": [],
+               "m": {"ml2|": {"home": [0.2233, "p1"], "away": [0.7767, "p2"], "_l": 3000.0}}}
+        day = datetime.fromtimestamp(START, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        ka = [{"sport": "basketbal", "series": "KXNCAAMBGAME", "day_ts": day, "event": "KXNCAAMBGAME-X",
+               "outcomes": {"Sacramento": (0.36, "k:1"), "Minnesota": (0.64, "k:2")}},
+              {"sport": "basketbal", "series": "KXNBAGAME", "day_ts": day, "event": "KXNBAGAME-Y",
+               "outcomes": {"Sacramento": (0.24, "k:3"), "Minnesota": (0.76, "k:4")}},
+              {"sport": "basketbal", "series": "KXNBAGAME", "day_ts": day, "event": "KXNBAGAME-Z",
+               "outcomes": {"Sacramento Kings": (0.235, "k:5"), "Minnesota Timberwolves": (0.765, "k:6")}}]
+        log = []
+        out = extra.merge([nba], [], ka, log)
+        e = out[0]["m"]["ml2|"]
+        self.assertEqual(e["_src"], "P+K")  # NCAA pryč, z NBA jen jeden (nejlepší shoda jmen)
+        self.assertAlmostEqual(e["home"][0], (3 * 0.2233 + 0.235) / 4, places=5)
+        # vedlejší zdroj daleko od Pinnacle s dobrým limitem se zahodí
+        nba2 = {**nba, "m": {"ml2|": {"home": [0.2233, "p1"], "away": [0.7767, "p2"], "_l": 3000.0}}}
+        ka2 = [{"sport": "basketbal", "series": "KXNBAGAME", "day_ts": day, "event": "KXNBAGAME-Y",
+                "outcomes": {"Sacramento": (0.30, "k:3"), "Minnesota": (0.70, "k:4")}}]
+        out = extra.merge([nba2], [], ka2, log)
+        self.assertEqual(out[0]["m"]["ml2|"]["_src"], "P")
+        self.assertAlmostEqual(out[0]["m"]["ml2|"]["home"][0], 0.2233, places=5)
+        self.assertIn("zahozeno pro odchylku od Pinnacle 1", log[-1])
 
     def test_kalshi_date(self):
         self.assertEqual(datetime.fromtimestamp(extra._ka_date("KXNHLGAME-26DEC04SEAANA"), timezone.utc).date().isoformat(), "2026-12-04")

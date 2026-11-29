@@ -191,7 +191,7 @@ def kalshi_events(client: Client | None = None, log: list | None = None, max_ser
             continue
         probs = _normalize(mids)
         if probs:
-            out.append({"sport": _ka_sport(ev["series"]), "day_ts": day, "event": et,
+            out.append({"sport": _ka_sport(ev["series"]), "series": ev["series"], "day_ts": day, "event": et,
                         "outcomes": {n: (p, refs[n]) for n, p in probs.items()}})
     log.append(f"kalshi: {len(series)} sérií, {len(events)} zápasů, s úzkým rozpětím {len(out)}")
     return out
@@ -205,6 +205,24 @@ def pin_weight(limit) -> float:
 
 
 W_SMARKETS, W_KALSHI = 2.0, 1.0
+# Vedlejší zdroj (Smarkets, Kalshi), který se od Pinnacle s limitem >= 500 USD liší víc než o MAX_DEV,
+# je skoro jistě jiný zápas nebo jiný trh (29. 11. 2026: NBA Sacramento–Minnesota dostal Kalshi
+# z univerzitního zápasu, 22 % -> 28 %) – zahodí se.
+MAX_DEV, MAX_DEV_MIN_LIMIT = 0.04, 500.0
+
+
+def _ka_league_ok(series: str, lg: str) -> bool:
+    """Kalshi série musí odpovídat soutěži Pinnacle tam, kde se jména týmů překrývají (NBA × NCAA × WNBA)."""
+    lg = (lg or "").upper()
+    if "NCAA" in series:
+        return "NCAA" in lg
+    if "WNBA" in series:
+        return "WNBA" in lg
+    if "NBA" in series:
+        return lg == "NBA" or lg.startswith("NBA ")
+    if "NHL" in series:
+        return lg == "NHL" or lg.startswith("NHL ")
+    return True
 
 
 def merge(games: list[dict], sm_games: list[dict], ka_events: list[dict], log: list) -> list[dict]:
@@ -245,6 +263,7 @@ def merge(games: list[dict], sm_games: list[dict], ka_events: list[dict], log: l
             added.append({"s": sg["s"], "h": sg["h"], "a": sg["a"], "t": sg["t"], "lg": sg["lg"], "m": m_, "p": []})
 
     from_ka = 0
+    ka_best = {}  # (id zápasu, klíč) -> (skóre, g, probs): nejvýš jeden zdroj Kalshi na trh
     for ke in ka_events:
         names = list(ke["outcomes"])
         teams = [n for n in names if n.lower() not in ("tie", "draw")]
@@ -253,6 +272,8 @@ def merge(games: list[dict], sm_games: list[dict], ka_events: list[dict], log: l
         best = None
         for g in games:
             if g["s"] != ke["sport"] or not (ke["day_ts"] - 12 * 3600 <= g["t"] <= ke["day_ts"] + 36 * 3600):
+                continue
+            if not _ka_league_ok(ke.get("series") or ke.get("event", ""), g.get("lg", "")):
                 continue
             s1 = (name_similarity(teams[0], g["h"]) + name_similarity(teams[1], g["a"])) / 2
             s2 = (name_similarity(teams[0], g["a"]) + name_similarity(teams[1], g["h"])) / 2
@@ -268,12 +289,25 @@ def merge(games: list[dict], sm_games: list[dict], ka_events: list[dict], log: l
             probs["draw" if n.lower() in ("tie", "draw") else sel_of[n]] = p
         key = "ml3|" if "draw" in probs else "ml2|"
         if key in g["_srcs"] and set(probs) == set(g["_srcs"][key][0][2]):
-            g["_srcs"][key].append(("K", W_KALSHI, probs))
-            from_ka += 1
+            bk = (id(g), key)
+            if bk not in ka_best or best[0] > ka_best[bk][0]:
+                ka_best[bk] = (best[0], g, key, probs)
+    for _, g, key, probs in ka_best.values():
+        g["_srcs"][key].append(("K", W_KALSHI, probs))
+        from_ka += 1
 
-    multi = 0
+    multi = dropped = 0
     for g in games:
         for key, srcs in g.pop("_srcs").items():
+            pin = srcs[0][2]
+            if (g["m"][key].get("_l") or 0) >= MAX_DEV_MIN_LIMIT:
+                keep = [srcs[0]]
+                for src in srcs[1:]:
+                    if max(abs(src[2][s] - pin[s]) for s in pin) > MAX_DEV:
+                        dropped += 1
+                    else:
+                        keep.append(src)
+                srcs = keep
             if len(srcs) < 2:
                 g["m"][key]["_src"] = "P"
                 continue
@@ -284,5 +318,6 @@ def merge(games: list[dict], sm_games: list[dict], ka_events: list[dict], log: l
                 e[s][0] = round(sum(w * pr[s] for _, w, pr in srcs) / tw, 5)
             e["_src"] = "+".join(n for n, _, _ in srcs)
     log.append(f"sloučení: Smarkets doplnil {from_sm} trhů, Kalshi {from_ka}, víc zdrojů má {multi} trhů, "
+               f"zahozeno pro odchylku od Pinnacle {dropped}, "
                f"jen Smarkets {len(added)} zápasů")
     return games + added
