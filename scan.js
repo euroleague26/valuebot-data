@@ -247,7 +247,9 @@ const VB = (() => {
       const m = (t.eventStatId || "").match(/^([A-Za-z0-9_]+)-(\d+)\/(\w)$/);
       if (!m) continue;
       const type = m[1], n = +m[2], k = m[3], p = per(n, k);
-      const corner = /CORNER/.test(type), pre = corner ? ["c_"] : tennis ? ["g_", ""] : [""];
+      // tenis: handicapy a součty na Tipsportu jsou v gamech -> jen dceřiný zápas Pinnacle (g_).
+      // Hlavní zápas Pinnacle má linie v setech (spread ±1.5 = aspoň jeden set), záměna dávala falešné value.
+      const corner = /CORNER/.test(type), pre = corner ? ["c_"] : tennis ? ["g_"] : [""];
       for (const b of t.boxes || []) {
         for (const c of b.cells || []) {
           if (c.active === false || !(c.odd > 1)) continue;

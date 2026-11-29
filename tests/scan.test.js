@@ -181,14 +181,25 @@ const tdet = { eventTables: [
   tbl("WINNER_2W-1/1", "Vítěz zápasu", [box(undefined, [cell("T.Faurel", 1.57), cell("T.Duran", 2.39)])]),
   tbl("WINNER_2W-1/s", "Vítěz 1. setu", [box(undefined, [cell("T.Faurel", 1.59), cell("T.Duran", 2.21)])]),
   tbl("ASIAN_TOTAL-1/1", "Počet gamů", [box(undefined, [cell("Méně než 21.5", 1.9), cell("Více než 21.5", 1.9)])]),
-  tbl("ASIAN_HANDICAP_2W_HOME-1/1", "Handicap gamy", [box(undefined, [cell("T.Faurel -3.5", 2.05), cell("T.Duran +3.5", 1.67)])]),
+  tbl("ASIAN_HANDICAP_2W_HOME-1/1", "Handicap gamy", [box(undefined, [cell("T.Faurel -3.5", 2.05), cell("T.Duran +3.5", 1.67)]),
+    box(undefined, [cell("T.Faurel +1.5", 1.44), cell("T.Duran -1.5", 2.6)])]),
   tbl("TOTAL_PARTICIPANT-1/0", "Vyhrané sety", [box("T.Faurel", [cell("Méně než 0.5", 4.0)])]),
   tbl("TOTAL_NUMBER_OF_SETS-2/v", "Počet setů", [box(undefined, [cell("Méně než 2.5", 1.53), cell("Více než 2.5", 2.3)])]),
   tbl("EXACT_RESULT-2/v", "Přesný výsledek", [box(undefined, [cell("2:0", 2.37), cell("2:1", 3.9)]), box(undefined, [cell("0:2", 4.02)])]),
 ] };
 const tp = VB.parseDetail(tdet, tb).map((o) => `${o.fkeys.join("/")}#${o.selection}`);
-for (const k of ["ml2|#home", "ml2@1|#away", "g_total|21.5/total|21.5#over", "g_spread|-3.5/spread|-3.5#home", "total|2.5#over", "spread|-1.5#home", "spread|1.5#away"])
+for (const k of ["ml2|#home", "ml2@1|#away", "g_total|21.5#over", "g_spread|-3.5#home", "g_spread|1.5#home", "total|2.5#over", "spread|-1.5#home", "spread|1.5#away"])
   assert.ok(tp.includes(k), "tenis chybí " + k + " v " + tp.join(","));
+// handicap v gamech se nesmí párovat s handicapem v setech (Pinnacle hlavní zápas: spread ±1.5 = sety)
+assert.ok(!tp.some((k) => k.includes("/")), "gamy nesmí mít záložní klíč v setech: " + tp.join(","));
+const hcpG = VB.parseDetail(tdet, tb).filter((o) => o.table.startsWith("ASIAN_HANDICAP"));
+assert.ok(hcpG.length === 4 && hcpG.every((o) => o.fkeys.every((k) => k.startsWith("g_"))), "handicap gamy jen g_");
+// celá cesta: v fair jen handicap v setech (spread|1.5) a gamy bez linie +1.5 -> žádný tip na Faurel +1.5 gamu
+const tfair = { generated: now, games: [{ s: "tenis", h: "T. Faurel", a: "T. Duran", t: st, lg: "ATP", m: {
+  "spread|1.5": { home: [0.75, "m:9:spread:1.5:home"], away: [0.25, "m:9:spread:1.5:away"], _l: 50 },
+  "g_spread|-1.5": { home: [0.5, "m:9g:g_spread|-1.5:home"], away: [0.5, "m:9g:g_spread|-1.5:away"], _l: 50 } }, p: [] }] };
+const tv = VB.findValue(VB.parseDetail(tdet, tb), tfair, { ...cfg }, now);
+assert.ok(!tv.tips.some((t) => t.label && t.label.includes("Faurel +1.5")), "Faurel +1.5 gamu nesmí dostat férový kurz ze setů");
 assert.ok(!tp.some((k) => k.startsWith("tth")), "vyhrané sety se nesmí brát");
 // prohození klíčů
 assert.deepStrictEqual(VB.swapKey("mbt|2.5", "home_over"), ["mbt|2.5", "away_over"]);
