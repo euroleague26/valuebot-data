@@ -250,7 +250,7 @@ console.log("OK jeden tip na zápas");
   assert.strictEqual(r.tips.length, 1); assert.strictEqual(r.tips[0].src, "P");
 
   // robustDerived (29. 11. 2026): basket – linie daleko od nabídky Pinnacle se nesmí brát z holého modelu
-  const cfgR = { ...VB.DEFAULT_CFG, ...cfg, one_per_match: false };
+  const cfgR = { ...VB.DEFAULT_CFG, ...cfg, one_per_match: false, focus: null };
   const M = [20.51, 9.276], nc = (x) => 0.5 * (1 + erfJs(x / Math.SQRT2));
   function erfJs(x) { const s = x < 0 ? -1 : 1, t = 1 / (1 + 0.3275911 * Math.abs(x));
     return s * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
@@ -293,7 +293,7 @@ console.log("OK jeden tip na zápas");
   const nb = { sport: "basketbal", match_id: 90, name: "Utah - Phoenix", competition: "NBA", home: "Utah Jazz", away: "Phoenix Suns", start_ts: st, url: "" };
   const po = (player, line, sel, odds) => ({ ...nb, market: "player_points", player, line, selection: sel, odds });
   const fn = { generated: now, games: [gn], outrights: [] };
-  const cfgP = { ...VB.DEFAULT_CFG, ...cfg, one_per_match: true };
+  const cfgP = { ...VB.DEFAULT_CFG, ...cfg, one_per_match: true, focus: null };
   // jiná linie o 2 body: zdroj D, ref n:pp, EV z konzervativní pravděpodobnosti
   r = VB.findValue([po("Brooks Dillon", 17.5, "under", 1.75)], fn, cfgP, now);
   assert.strictEqual(r.tips.length, 1, "Brooks pod 17.5 @1.75");
@@ -355,13 +355,13 @@ console.log("OK jeden tip na zápas");
   const hg = { s: "hokej", h: "Nashville Predators", a: "Ottawa Senators", t: st, lg: "NHL", m: { "ml2|": { home: [0.5, "a"], away: [0.5, "b"], _l: 1000 } },
     p: [{ k: "player_points", pl: "Filip Forsberg", l: 0.5, lim: 250, o: { over: [0.66, "p:7:1"], under: [0.34, "p:7:2"] } },
         { k: "player_assists", pl: "Roman Josi", l: 0.5, lim: 250, o: { over: [0.5, "p:8:1"], under: [0.5, "p:8:2"] } }] };
-  r = VB.findValue(hd, { generated: now, games: [hg], outrights: [] }, { ...VB.DEFAULT_CFG, ...cfg, one_per_match: false, min_ev_props: 0.03 }, now);
+  r = VB.findValue(hd, { generated: now, games: [hg], outrights: [] }, { ...VB.DEFAULT_CFG, ...cfg, one_per_match: false, min_ev_props: 0.03, focus: null }, now);
   const hk = r.all.map((t) => `${t.market}|${t.selection}|${t.src}|${(t.ev * 100).toFixed(1)}`).sort();
   // Forsberg získá bod 1.62 × 0.66 = +6.9 %; Josi asistence ano 1.85 × 0.5 = −7.5 %, ne 1.94 × 0.5 = −3 % -> nic
   assert.deepStrictEqual(hk, ["player_points|over|P|6.9"], JSON.stringify(hk));
   // hokejová jiná linie (1.5) se nedopočítává
   r = VB.findValue([{ ...hb, market: "player_points", player: "Forsberg Filip", line: 1.5, selection: "under", odds: 1.5 }], { generated: now, games: [hg], outrights: [] },
-    { ...VB.DEFAULT_CFG, ...cfg, min_ev_props_derived: -1 }, now);
+    { ...VB.DEFAULT_CFG, ...cfg, min_ev_props_derived: -1, focus: null }, now);
   assert.strictEqual(r.all.length, 0, "hokej jiná linie");
   console.log("OK NHL body a asistence hráčů");
 
@@ -370,4 +370,33 @@ console.log("OK jeden tip na zápas");
     "ml2", "WINNER_FINAL_DECISION", "basketbal");
   assert.strictEqual(lvo.length, 2, "inLive zápas ve výpisu: " + JSON.stringify(lvo));
   console.log("OK výpis bere i zápasy s živými sázkami");
+}
+
+// výběr trhů (cfg.focus, 30. 11. 2026): jen vítěz zápasu / sety v tenise, ne gamy; šipky a hokejový vítěz ne
+{
+  const now2 = 1795960000, st2 = now2 + 3 * 3600;
+  const g = (s, h, a, m, p = []) => ({ s, h, a, t: st2, lg: "L", m, p });
+  const fair2 = { generated: now2, outrights: [], games: [
+    g("tenis", "Alpha", "Beta", { "ml2|": { home: [0.5, "t1"], away: [0.5, "t2"], _l: 500 }, "ml2@1|": { home: [0.5, "t3"], away: [0.5, "t4"], _l: 500 },
+      "spread|-1.5": { home: [0.3, "t5"], away: [0.7, "t6"], _l: 500 }, "g_total|22.5": { over: [0.5, "t7"], under: [0.5, "t8"], _l: 500 } }),
+    g("hokej", "Gamma", "Delta", { "ml2|": { home: [0.5, "h1"], away: [0.5, "h2"], _l: 500 } },
+      [{ k: "scorer", pl: "John Smith", l: null, lim: 500, o: { yes: [0.4, "h3"], no: [0.6, "h4"] } }]),
+    g("šipky", "Eps", "Zeta", { "ml2|": { home: [0.5, "s1"], away: [0.5, "s2"], _l: 500 } }),
+  ] };
+  const b = (sport, h, a, id) => ({ sport, match_id: id, name: `${h} - ${a}`, competition: "L", home: h, away: a, start_ts: st2, url: "", player: null });
+  const det = (base, k, sel, line) => ({ ...base, market: "detail", fkeys: [k], selection: sel, line, odds: 2.2, label: k });
+  const tb = b("tenis", "Alpha", "Beta", 1), hb = b("hokej", "Gamma", "Delta", 2), sb = b("šipky", "Eps", "Zeta", 3);
+  const offers2 = [
+    { ...tb, market: "ml2", line: null, selection: "home", odds: 2.2 },
+    det(tb, "ml2@1|", "home", null), { ...det({ ...tb, match_id: 11 }, "spread|-1.5", "home", -1.5), odds: 3.6 }, det({ ...tb, match_id: 12 }, "g_total|22.5", "over", 22.5),
+    { ...hb, market: "ml2", line: null, selection: "home", odds: 2.2 },
+    { ...hb, match_id: 21, market: "scorer", line: null, selection: "yes", player: "Smith John", odds: 2.8 },
+    { ...sb, market: "ml2", line: null, selection: "home", odds: 2.2 },
+  ];
+  const c = { ...VB.DEFAULT_CFG, one_per_match: false, max_odds: 5 };
+  const got = VB.findValue(offers2, fair2, c, now2).all.map((t) => `${t.sport}:${t.market === "detail" ? t.fkeys[0] : t.market}`).sort();
+  assert.deepStrictEqual(got, ["hokej:scorer", "tenis:ml2", "tenis:ml2@1|", "tenis:spread|-1.5"], JSON.stringify(got));
+  const all = VB.findValue(offers2, fair2, { ...c, focus: null }, now2).all.length;
+  assert.strictEqual(all, 7, "bez focus všechny trhy");
+  console.log("OK výběr trhů (focus)");
 }

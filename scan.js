@@ -642,6 +642,17 @@ const VB = (() => {
     return stake >= cfg.min_stake_czk ? stake : 0;
   }
 
+  // Výběr trhů (cfg.focus): {sport: [regex klíče trhu]}. Klíč = props "scorer"/"player_points",
+  // jinak klíč férových kurzů ("ml3|", "ml2@1|", "total|2.5", "g_total|22.5" …). Sport mimo focus se nebere.
+  // Bez cfg.focus se berou všechny trhy.
+  function inFocus(o, hit, cfg) {
+    if (!cfg.focus) return true;
+    const pats = cfg.focus[o.sport];
+    if (!pats) return false;
+    const key = PROPS.has(o.market) ? o.market : o.market === "detail" ? hit[4] : mkey(o.market, o.line);
+    return pats.some((p) => new RegExp(p).test(key));
+  }
+
   function findValue(offers, fair, cfg, now) {
     const bySport = {};
     for (const g of fair.games) (bySport[g.s] = bySport[g.s] || []).push(g);
@@ -669,6 +680,7 @@ const VB = (() => {
         fkey = `${k2}#${s2}`;
       }
       if (!hit) continue;
+      if (!inFocus(o, hit, cfg)) continue;
       if (o.market === "detail") fkey = `${hit[4]}#${m.swapped ? swapKey(o.fkeys[0], o.selection)[1] : o.selection}`;
       const dk = `${o.match_id}|${fkey}`;
       if (seen.has(dk)) continue; // stejný trh z výpisu i z detailu
@@ -844,7 +856,7 @@ const VB = (() => {
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
     // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
     one_per_match: true, detail_concurrency: 5, list_concurrency: 3,
-    detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 30, hokej: 25, basketbal: 20, "šipky": 5 },
+    detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 15, hokej: 30, basketbal: 30 }, // fotbal z detailu jen dvojitá šance/bez remízy; basket a hokej kvůli bodům hráčů
     // exotické trhy z modelu (btts, přesný výsledek, výsledek+góly, první gól): nejistota modelu -> vyšší práh a ⅛ Kelly
     min_ev_model: 0.05, max_ev_model: 0.3, max_odds_model: 12, kelly_fraction_model: 0.125,
     // odvozené trhy (src D): linie, týmové góly/body, třetiny a čtvrtiny dopočítané z parametrů rozdělení skóre.
@@ -858,13 +870,21 @@ const VB = (() => {
     // body hráčů NBA jen z Kalshi (Pinnacle je nemá): méně jistý zdroj -> práh 6 %, ⅛ Kelly
     min_ev_props_kalshi: 0.06, kelly_fraction_kalshi: 0.125,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
+    // Romanův výběr trhů (30. 11. 2026): basket = vítěz zápasu + body hráčů NBA; hokej = střelci + kanadské body;
+    // fotbal = výsledek zápasu (1X2, dvojitá šance, bez remízy) + střelci; tenis = vítěz zápasu, vítěz setu,
+    // počet setů a handicap ±1.5 setu (= 2:0/0:2), žádné gamy. Ostatní trhy a šipky se netipují.
+    focus: {
+      basketbal: ["^ml2\\|$", "^player_points$"],
+      hokej: ["^scorer$", "^player_points$"],
+      fotbal: ["^ml3\\|$", "^dc\\|$", "^dnb\\|$", "^scorer$"],
+      tenis: ["^ml2(@\\d+)?\\|$", "^total\\|", "^spread\\|-?1\\.5$"],
+    },
+    // výpisy: ml2 u hokeje a tenisu jen kvůli výběru zápasů pro detail (kanadské body, sety) – samy se netipují (hokej)
     sports: {
-      basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH",
-        spread: "ASIAN_HANDICAP_MOST_BALANCED", player_points: "TOTAL_PLAYER" } },
+      basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", player_points: "TOTAL_PLAYER" } },
       hokej: { tipsport: "Lední hokej", markets: { ml2: "WINNER_FINAL_DECISION", scorer: "GOAL_SCORERS" } },
-      fotbal: { tipsport: "Fotbal", markets: { ml3: "WINNER_WHOLE_MATCH", total: "ASIAN_TOTAL_25", scorer: "GOAL_SCORERS" } },
-      tenis: { tipsport: "Tenis", markets: { ml2: "WINNER_WHOLE_MATCH", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH" } },
-      "šipky": { tipsport: "Šipky", markets: { ml2: "WINNER_WHOLE_MATCH" } },
+      fotbal: { tipsport: "Fotbal", markets: { ml3: "WINNER_WHOLE_MATCH", scorer: "GOAL_SCORERS" } },
+      tenis: { tipsport: "Tenis", markets: { ml2: "WINNER_WHOLE_MATCH" } },
     },
   };
 
