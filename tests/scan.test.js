@@ -400,3 +400,20 @@ console.log("OK jeden tip na zápas");
   assert.strictEqual(all, 7, "bez focus všechny trhy");
   console.log("OK výběr trhů (focus)");
 }
+
+// basket: handicap/součet jen přímo z Pinnacle s limitem >= 1000 $
+{
+  const now3 = 1795960000, st3 = now3 + 3 * 3600;
+  const mkg = (h, a, lim) => ({ s: "basketbal", h, a, t: st3, lg: "NBA", p: [], m: {
+    "spread|-5.5": { home: [0.5, "b1"], away: [0.5, "b2"], _l: lim }, "total|220.5": { over: [0.5, "b3"], under: [0.5, "b4"], _l: lim } } });
+  const fair3 = { generated: now3, outrights: [], games: [mkg("Boston Celtics", "Miami Heat", 2000), mkg("Utah Jazz", "Sacramento Kings", 500)] };
+  const bo = (h, a, id, market, line, sel) => ({ sport: "basketbal", match_id: id, name: `${h} - ${a}`, competition: "NBA", home: h, away: a,
+    start_ts: st3, url: "", player: null, market, line, selection: sel, odds: 2.1 });
+  const offs = [bo("Boston Celtics", "Miami Heat", 1, "spread", -5.5, "home"), bo("Boston Celtics", "Miami Heat", 1, "total", 220.5, "over"),
+    bo("Utah Jazz", "Sacramento Kings", 2, "spread", -5.5, "home"),
+    bo("Boston Celtics", "Miami Heat", 1, "spread", -7.5, "home")]; // linie mimo Pinnacle -> odvozená (D) -> ne
+  const fb = { ...fair3, games: fair3.games.map((g) => ({ ...g, d: { id: "x", "": { t: "N", T: [220.5, 13], M: [5.5, 12], H: [113, 8], A: [107.5, 8], l: g.m["spread|-5.5"]._l } } })) };
+  const r3 = VB.findValue(offs, fb, { ...VB.DEFAULT_CFG, one_per_match: false, min_ev_derived: -1 }, now3).all.map((t) => `${t.match_id}:${t.market}|${t.line}|${t.src}`).sort();
+  assert.deepStrictEqual(r3, ["1:spread|-5.5|P", "1:total|220.5|P"], JSON.stringify(r3));
+  console.log("OK basket handicap/součet jen s limitem >= 1000 a přímo z Pinnacle");
+}

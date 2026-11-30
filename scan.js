@@ -644,13 +644,20 @@ const VB = (() => {
 
   // Výběr trhů (cfg.focus): {sport: [regex klíče trhu]}. Klíč = props "scorer"/"player_points",
   // jinak klíč férových kurzů ("ml3|", "ml2@1|", "total|2.5", "g_total|22.5" …). Sport mimo focus se nebere.
-  // Bez cfg.focus se berou všechny trhy.
+  // Bez cfg.focus se berou všechny trhy. Položka může být i {re, min_limit, direct}: trh jen při limitu Pinnacle
+  // aspoň min_limit, a s direct jen přímo vypsaná linie (zdroj P, případně P+S+K), ne odvozená (D) ani model (M).
   function inFocus(o, hit, cfg) {
     if (!cfg.focus) return true;
     const pats = cfg.focus[o.sport];
     if (!pats) return false;
     const key = PROPS.has(o.market) ? o.market : o.market === "detail" ? hit[4] : mkey(o.market, o.line);
-    return pats.some((p) => new RegExp(p).test(key));
+    const limit = hit[2], src = String(hit[3] || "P");
+    return pats.some((p) => {
+      if (typeof p === "string") return new RegExp(p).test(key);
+      if (!new RegExp(p.re).test(key)) return false;
+      if (p.min_limit && !(limit >= p.min_limit)) return false;
+      return !(p.direct && !src.startsWith("P"));
+    });
   }
 
   function findValue(offers, fair, cfg, now) {
@@ -873,15 +880,18 @@ const VB = (() => {
     // Romanův výběr trhů (30. 11. 2026): basket = vítěz zápasu + body hráčů NBA; hokej = střelci + kanadské body;
     // fotbal = výsledek zápasu (1X2, dvojitá šance, bez remízy) + střelci; tenis = vítěz zápasu, vítěz setu,
     // počet setů a handicap ±1.5 setu (= 2:0/0:2), žádné gamy. Ostatní trhy a šipky se netipují.
+    // + handicap a součet bodů v basketu (celý zápas) jen přímo z Pinnacle s limitem >= 1000 $ (NBA, Euroliga):
+    //   nejpřesnější férové kurzy, které skener má.
     focus: {
-      basketbal: ["^ml2\\|$", "^player_points$"],
+      basketbal: ["^ml2\\|$", "^player_points$", { re: "^(spread|total)\\|", min_limit: 1000, direct: true }],
       hokej: ["^scorer$", "^player_points$"],
       fotbal: ["^ml3\\|$", "^dc\\|$", "^dnb\\|$", "^scorer$"],
       tenis: ["^ml2(@\\d+)?\\|$", "^total\\|", "^spread\\|-?1\\.5$"],
     },
     // výpisy: ml2 u hokeje a tenisu jen kvůli výběru zápasů pro detail (kanadské body, sety) – samy se netipují (hokej)
     sports: {
-      basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", player_points: "TOTAL_PLAYER" } },
+      basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH",
+        spread: "ASIAN_HANDICAP_MOST_BALANCED", player_points: "TOTAL_PLAYER" } },
       hokej: { tipsport: "Lední hokej", markets: { ml2: "WINNER_FINAL_DECISION", scorer: "GOAL_SCORERS" } },
       fotbal: { tipsport: "Fotbal", markets: { ml3: "WINNER_WHOLE_MATCH", scorer: "GOAL_SCORERS" } },
       tenis: { tipsport: "Tenis", markets: { ml2: "WINNER_WHOLE_MATCH" } },
