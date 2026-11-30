@@ -94,6 +94,20 @@ def kalshi_prob(market: dict, side: str):
     return mid if side == "yes" else 1 - mid
 
 
+def pin_rows(pin: PinnacleGuest, gid) -> list:
+    """Trhy jednoho zápasu/speciálu. Guest API občas vrátí 401 -> zkusit znovu a pak přes related."""
+    last = None
+    for url in (f"{BASE}/matchups/{gid}/markets/straight", f"{BASE}/matchups/{gid}/markets/straight",
+                f"{BASE}/matchups/{gid}/markets/related/straight"):
+        try:
+            rows = pin.client.get_json(url) or []
+            return [r for r in rows if str(r.get("matchupId")) == str(gid)] if "related" in url else rows
+        except Exception as e:
+            last = e
+            time.sleep(1)
+    raise last
+
+
 def fetch(refs: list[str], client: Client | None = None) -> dict:
     pin = PinnacleGuest(client)
     kc = client or Client({"Accept": "application/json"})
@@ -113,7 +127,7 @@ def fetch(refs: list[str], client: Client | None = None) -> dict:
                     if p is not None:
                         got[ref] = {"p": round(p, 5), "lim": None}
                 continue
-            rows = pin.client.get_json(f"{BASE}/matchups/{gid}/markets/straight") or []
+            rows = pin_rows(pin, gid)
             table = pin_main(rows, gid) if src == "m" else pin_special(rows, gid)
             for ref in rs:
                 if ref in table:
