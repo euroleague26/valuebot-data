@@ -1,0 +1,45 @@
+name: recheck
+
+# Živé ověření tipů: skener pošle reference trhů, akce stáhne čerstvé kurzy Pinnacle a Kalshi
+# (z prohlížeče ani ze sandboxu Clauda se na ně nedostaneme) a výsledek dá do větve recheck.
+on:
+  workflow_dispatch:
+    inputs:
+      refs:
+        description: "Reference trhů oddělené čárkou (m:…, p:…, x:m:…, k:…)"
+        required: true
+      tag:
+        description: "Značka běhu (aby šel najít výsledek)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: fair
+
+      - name: Živé kurzy
+        env:
+          REFS: ${{ inputs.refs }}
+        run: python3 -m fair.recheck fetch "$REFS" out.json
+
+      - name: Publikovat do větve recheck
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir pub && python3 -c "import json,os; d=json.load(open('out.json')); d['tag']=os.environ['TAG']; json.dump(d, open('pub/recheck.json','w'), ensure_ascii=False)"
+          cd pub
+          git init -q -b recheck
+          git config user.name "fair-bot"
+          git config user.email "fair-bot@users.noreply.github.com"
+          git add recheck.json
+          git commit -q -m "recheck ${TAG}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" recheck
