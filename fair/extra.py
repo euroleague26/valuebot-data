@@ -157,8 +157,10 @@ def kalshi_events(client: Client | None = None, log: list | None = None, max_ser
     c = client or Client({"Accept": "application/json"})
     log = log if log is not None else []
     try:
-        series = [s["ticker"] for s in c.get_json(f"{KA}/series?category=Sports").get("series", [])
-                  if (s["ticker"].endswith("GAME") or s["ticker"].endswith("MATCH")) and KA_RELEVANT.search(s["ticker"])]
+        all_series = [s["ticker"] for s in c.get_json(f"{KA}/series?category=Sports").get("series", [])]
+        series = [t for t in all_series if (t.endswith("GAME") or t.endswith("MATCH")) and KA_RELEVANT.search(t)]
+        # průzkum: hráčské série NHL (body, góly) – podle logu se doplňuje KA_PROP_SERIES
+        log.append("kalshi série NHL: " + ",".join(sorted(t for t in all_series if t.startswith("KXNHL") and not t.endswith("GAME"))[:25]))
     except Exception as e:
         log.append(f"kalshi series: {str(e)[:60]}")
         return []
@@ -432,3 +434,117 @@ def merge_player_points(games: list[dict], kprops: list[dict], log: list) -> Non
     bias = sum(devs) / len(devs) * 100 if devs else 0
     log.append(f"kalshi body hráčů: přidáno {added}, shodná linie s Pinnacle {same} "
                f"(průměrná odchylka {md:.1f} pb, posun {bias:+.1f} pb)")
+
+
+# ---------------------------------------------------------------- Kalshi: kanadské body a góly hráčů NHL
+# Trh "Jméno Příjmení: 1+" = aspoň 1 bod (více než 0.5) / aspoň 1 gól (= dá gól). Pinnacle NHL props bez přihlášení
+# skoro nevypisuje (30. 11. 2026: 8 střelců, 0 bodů), Kalshi je jediný zdroj -> ve skeneru zdroj "K" (práh 6 %, ⅛ Kelly).
+NHL_ABBR = {
+    "ANA": "Anaheim Ducks", "BOS": "Boston Bruins", "BUF": "Buffalo Sabres", "CGY": "Calgary Flames",
+    "CAR": "Carolina Hurricanes", "CHI": "Chicago Blackhawks", "COL": "Colorado Avalanche", "CBJ": "Columbus Blue Jackets",
+    "DAL": "Dallas Stars", "DET": "Detroit Red Wings", "EDM": "Edmonton Oilers", "FLA": "Florida Panthers",
+    "LA": "Los Angeles Kings", "LAK": "Los Angeles Kings", "MIN": "Minnesota Wild", "MTL": "Montreal Canadiens",
+    "NSH": "Nashville Predators", "NJ": "New Jersey Devils", "NJD": "New Jersey Devils", "NYI": "New York Islanders",
+    "NYR": "New York Rangers", "OTT": "Ottawa Senators", "PHI": "Philadelphia Flyers", "PIT": "Pittsburgh Penguins",
+    "SJ": "San Jose Sharks", "SJS": "San Jose Sharks", "SEA": "Seattle Kraken", "STL": "St. Louis Blues",
+    "TB": "Tampa Bay Lightning", "TBL": "Tampa Bay Lightning", "TOR": "Toronto Maple Leafs", "UTA": "Utah Mammoth",
+    "UTAH": "Utah Mammoth", "VAN": "Vancouver Canucks", "VGK": "Vegas Golden Knights", "WSH": "Washington Capitals",
+    "WAS": "Washington Capitals", "WPG": "Winnipeg Jets",
+}
+# (série, druh); neexistující série jen zapíše do logu 0 trhů
+KA_NHL_SERIES = (("KXNHLPTS", "player_points"), ("KXNHLPOINTS", "player_points"),
+                 ("KXNHLGOAL", "scorer"), ("KXNHLGOALS", "scorer"))
+
+
+def _teams(event_ticker: str, abbr: dict):
+    m = re.search(r"-\d{2}[A-Z]{3}\d{2}([A-Z]+)$", event_ticker)
+    if not m:
+        return None
+    s = m.group(1)
+    for i in range(2, len(s) - 1):
+        a, b = s[:i], s[i:]
+        if a in abbr and b in abbr:
+            return abbr[a], abbr[b]
+    return None
+
+
+def parse_kalshi_nhl(markets: list[dict], series: str, kind: str) -> list[dict]:
+    out = []
+    for m in markets:
+        mm = KA_PP_RE.match(m.get("yes_sub_title") or "")
+        teams = _teams(m.get("event_ticker") or "", NHL_ABBR)
+        day = _ka_date(m.get("event_ticker") or "")
+        if not mm or not teams or day is None:
+            continue
+        n = int(mm.group(2))
+        if kind == "scorer" and n != 1:
+            continue  # jen "dá gól" (1+)
+        try:
+            bid, ask = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
+        except ValueError:
+            continue
+        if bid <= 0 or ask <= 0 or ask - bid > KA_PP_MAX_SPREAD:
+            continue
+        mid = (bid + ask) / 2
+        if not 0.04 <= mid <= 0.96:
+            continue
+        out.append({"series": series, "kind": kind, "teams": teams, "day_ts": day, "player": mm.group(1).strip(),
+                    "line": None if kind == "scorer" else n - 0.5, "p": mid, "ticker": m["ticker"]})
+    return out
+
+
+def kalshi_nhl_props(client: Client | None = None, log: list | None = None) -> list[dict]:
+    c = client or Client({"Accept": "application/json"})
+    log = log if log is not None else []
+    out, seen = [], set()
+    for st, kind in KA_NHL_SERIES:
+        mks, cursor = [], None
+        for _ in range(8):
+            url = f"{KA}/markets?status=open&limit=1000&series_ticker={st}" + (f"&cursor={cursor}" if cursor else "")
+            try:
+                j = c.get_json(url)
+            except Exception as e:
+                log.append(f"kalshi NHL {st}: {str(e)[:60]}")
+                break
+            mks += j.get("markets", [])
+            cursor = j.get("cursor")
+            if not cursor:
+                break
+        got = parse_kalshi_nhl(mks, st, kind)
+        for p in got:
+            k = (p["kind"], p["teams"], p["day_ts"], p["player"].lower(), p["line"])
+            if k not in seen:
+                seen.add(k)
+                out.append(p)
+        log.append(f"kalshi NHL {st}: {len(mks)} trhů, likvidních {len(got)}")
+    return out
+
+
+def merge_nhl_props(games: list[dict], kprops: list[dict], log: list) -> None:
+    """Doplní kanadské body a góly hráčů NHL z Kalshi (zdroj "K"), kde je Pinnacle nemá."""
+    added = 0
+    for kp in kprops:
+        cand = []
+        for g in games:
+            if g["s"] != "hokej" or not (g.get("lg") or "").upper().startswith("NHL"):
+                continue
+            if not kp["day_ts"] - 12 * 3600 <= g["t"] <= kp["day_ts"] + 36 * 3600:
+                continue
+            a, b = kp["teams"]
+            for x, y in ((g["h"], g["a"]), (g["a"], g["h"])):  # Kalshi i Pinnacle mohou mít jiné pořadí
+                s1, s2 = name_similarity(a, x), name_similarity(b, y)
+                if (s1 + s2) / 2 >= 0.75 and min(s1, s2) >= 0.5:
+                    cand.append(g)
+                    break
+        if len(cand) != 1:
+            continue
+        g = cand[0]
+        if any(pr["k"] == kp["kind"] and name_similarity(kp["player"], pr["pl"]) >= 0.85
+               and (pr.get("l") is None or kp["line"] is None or abs(pr["l"] - kp["line"]) < 1e-9) for pr in g["p"]):
+            continue  # Pinnacle (nebo už Kalshi) má stejný trh
+        ref = f"k:{kp['ticker']}"
+        yes, no = ("yes", "no") if kp["kind"] == "scorer" else ("over", "under")
+        g["p"].append({"k": kp["kind"], "pl": kp["player"], "l": kp["line"], "lim": None, "src": "K",
+                       "o": {yes: [round(kp["p"], 4), ref + ":yes"], no: [round(1 - kp["p"], 4), ref + ":no"]}})
+        added += 1
+    log.append(f"kalshi NHL: přidáno {added} trhů hráčů")

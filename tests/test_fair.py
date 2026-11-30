@@ -46,7 +46,8 @@ class Build(unittest.TestCase):
              mock.patch.object(kambi, "fetch", side_effect=Exception("x")), \
              mock.patch.object(extra, "smarkets_games", return_value=[]), \
              mock.patch.object(extra, "kalshi_events", return_value=[]), \
-             mock.patch.object(extra, "kalshi_player_points", return_value=[]):
+             mock.patch.object(extra, "kalshi_player_points", return_value=[]), \
+             mock.patch.object(extra, "kalshi_nhl_props", return_value=[]):
             d = tempfile.mkdtemp()
             build_fair.main(d)
             fair = json.load(open(os.path.join(d, "fair.json")))
@@ -63,6 +64,8 @@ class Build(unittest.TestCase):
         self.assertAlmostEqual(sum(v[0] for v in fair["outrights"][0]["r"].values()), 1.0, places=3)
         ref = bb["m"]["ml2|"]["away"][1]
         self.assertIn(ref, closing)
+        self.assertEqual(len(closing[ref]), 3)  # [p, začátek, čas záznamu]
+        self.assertLessEqual(closing[ref][2], closing[ref][1])
 
 
 if __name__ == "__main__":

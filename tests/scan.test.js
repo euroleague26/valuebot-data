@@ -417,3 +417,32 @@ console.log("OK jeden tip na zápas");
   assert.deepStrictEqual(r3, ["1:spread|-5.5|P", "1:total|220.5|P"], JSON.stringify(r3));
   console.log("OK basket handicap/součet jen s limitem >= 1000 a přímo z Pinnacle");
 }
+
+// staré férové kurzy -> žádné tipy, Tipsport se vůbec nenačítá
+(async () => {
+  const old = { generated: Date.now() / 1000 - 60 * 60, games: [], outrights: [] };
+  const r = await VB.scan(old, VB.DEFAULT_CFG, null);
+  assert.strictEqual(r.tips.length, 0);
+  assert.ok(/^STARÉ DATA/.test(r.log[r.log.length - 1]), r.log.join("|"));
+  console.log("OK staré férové kurzy blokují tipy");
+})();
+
+// střelci: Kalshi = zdroj K (práh 6 %), Pinnacle s limitem < 250 $ práh 5 %; NHL hlavní trhy jen s limitem >= 1000 $
+{
+  const n4 = 1795960000, s4 = n4 + 3 * 3600;
+  const fair4 = { generated: n4, outrights: [], games: [
+    { s: "hokej", h: "Boston Bruins", a: "Florida Panthers", t: s4, lg: "NHL", m: { "ml2|": { home: [0.5, "x1"], away: [0.5, "x2"], _l: 1875 } }, p: [
+      { k: "scorer", pl: "David Pastrnak", l: null, lim: null, src: "K", o: { yes: [0.4, "k:A:yes"], no: [0.6, "k:A:no"] } }] },
+    { s: "fotbal", h: "Getafe", a: "Alaves", t: s4, lg: "La Liga", m: {}, p: [
+      { k: "scorer", pl: "Borja Mayoral", l: null, lim: 100, o: { yes: [0.3, "p:1"], no: [0.7, "p:2"] } }] }] };
+  const ob = (sport, h, a, id, extra) => ({ sport, match_id: id, name: `${h} - ${a}`, competition: "L", home: h, away: a, start_ts: s4, url: "", player: null, ...extra });
+  const run = (odds) => VB.findValue([
+    ob("hokej", "Boston Bruins", "Florida Panthers", 1, { market: "scorer", line: null, selection: "yes", player: "Pastrnak David", odds: odds[0] }),
+    ob("fotbal", "Getafe", "Alaves", 2, { market: "scorer", line: null, selection: "yes", player: "Mayoral Borja", odds: odds[1] }),
+    ob("hokej", "Boston Bruins", "Florida Panthers", 3, { market: "ml2", line: null, selection: "home", odds: 2.1 })],
+    fair4, { ...VB.DEFAULT_CFG, one_per_match: false }, n4).all.map((t) => `${t.market}|${t.src}|${(t.ev * 100).toFixed(1)}`).sort();
+  // Pastrnak 0.4 × 2.6 = +4 % (pod 6 % Kalshi), Mayoral 0.3 × 3.45 = +3.5 % (pod 5 %); NHL vítěz 0.5 × 2.1 = +5 % (limit 1875)
+  assert.deepStrictEqual(run([2.6, 3.45]), ["ml2|P|5.0"]);
+  assert.deepStrictEqual(run([2.7, 3.55]), ["ml2|P|5.0", "scorer|K|8.0", "scorer|P|6.5"]);
+  console.log("OK střelci Kalshi / nízký limit a NHL hlavní trhy");
+}

@@ -149,6 +149,11 @@ def main(out_dir: str = "out"):
         extra.merge_player_points(games, extra.kalshi_player_points(log=log), log)
     except Exception as e:
         log.append(f"kalshi body hráčů: chyba {str(e)[:60]}")
+    # kanadské body a góly hráčů NHL z Kalshi
+    try:
+        extra.merge_nhl_props(games, extra.kalshi_nhl_props(log=log), log)
+    except Exception as e:
+        log.append(f"kalshi NHL: chyba {str(e)[:60]}")
 
     # exotické fotbalové trhy z modelu skóre (po sloučení zdrojů)
     n_model = 0
@@ -184,7 +189,9 @@ def main(out_dir: str = "out"):
     with open(os.path.join(out_dir, "fair.json"), "w", encoding="utf-8") as f:
         json.dump(fair, f, ensure_ascii=False, separators=(",", ":"))
 
-    # closing.json: přepisuje se, dokud událost nezačne; pak zůstane poslední hodnota (pro CLV)
+    # closing.json: přepisuje se, dokud událost nezačne; pak zůstane poslední hodnota (pro CLV).
+    # Záznam = [pravděpodobnost (u dp: parametry), čas začátku, čas záznamu] – čas záznamu říká,
+    # jak dlouho před začátkem je "závěrečný" kurz (CLV se hodnotí jen z kurzů těsně před začátkem).
     closing = {}
     prev = os.path.join(out_dir, "closing.json")
     if os.path.exists(prev):
@@ -196,17 +203,17 @@ def main(out_dir: str = "out"):
         for e in g["m"].values():
             for sel, v in e.items():
                 if not sel.startswith("_"):
-                    closing[v[1]] = [v[0], g["t"]]
+                    closing[v[1]] = [v[0], g["t"], int(now)]
         for pr in g["p"]:
             for v in pr["o"].values():
-                closing[v[1]] = [v[0], g["t"]]
+                closing[v[1]] = [v[0], g["t"], int(now)]
         for tag, par in (g.get("d") or {}).items():
             if tag != "id":
-                closing[f"dp:{g['d']['id']}{tag}"] = [par, g["t"]]  # CLV odvozených trhů (fair/dmath.prob_ref)
+                closing[f"dp:{g['d']['id']}{tag}"] = [par, g["t"], int(now)]  # CLV odvozených trhů (fair/dmath.prob_ref)
     for o in outrights:
         if o["t"] and o["t"] > now:
             for v in o["r"].values():
-                closing[v[1]] = [v[0], o["t"]]
+                closing[v[1]] = [v[0], o["t"], int(now)]
     with open(prev, "w", encoding="utf-8") as f:
         json.dump(closing, f, separators=(",", ":"))
 

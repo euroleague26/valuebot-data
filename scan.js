@@ -599,9 +599,9 @@ const VB = (() => {
     if (!best || best[0] < 0.85 || best[0] - second < 0.05) return null;
     const props = byName.get(best[1]);
     best[1] = best[2]; // dál se používá jméno hráče
-    if (!LINE_PROPS.has(kind)) {
-      const o = props[0].o[sel];
-      return o ? [o[0], o[1], props[0].lim ?? null, best[1], "P"] : null;
+    if (!LINE_PROPS.has(kind)) { // střelci: přednost Pinnacle před Kalshi (zdroj "K" = vyšší práh, menší vklad)
+      const pr = [...props].sort((a, b) => (a.src === "K") - (b.src === "K"))[0], o = pr.o[sel];
+      return o ? [o[0], o[1], pr.lim ?? null, best[1] + (pr.src === "K" ? " (Kalshi)" : ""), pr.src || "P"] : null;
     }
     // přesná linie: přednost Pinnacle před Kalshi (src "K")
     const exact = props.filter((pr) => Math.abs(pr.l - line) < 1e-9).sort((a, b) => (a.src === "K") - (b.src === "K"))[0];
@@ -625,6 +625,8 @@ const VB = (() => {
 
   // Hranice EV podle spolehlivosti férového kurzu: čím vyšší limit Pinnacle, tím přesnější kurz.
   function requiredEv(market, limit, cfg, src) {
+    // střelci s nízkým limitem Pinnacle (fotbal běžně 100 $): férový kurz je nepřesný a Tipsport má na střelce velkou marži
+    if (market === "scorer" && src !== "K" && !(limit >= (cfg.scorer_low_limit ?? 0))) return Math.max(cfg.min_ev_props, cfg.min_ev_scorer_low ?? 0);
     if (PROPS.has(market)) return src === "D" ? cfg.min_ev_props_derived ?? cfg.min_ev_derived : src === "K" ? cfg.min_ev_props_kalshi ?? 0.06 : cfg.min_ev_props;
     if (src === "M") return cfg.min_ev_model ?? cfg.min_ev_low;
     if (src === "D") return cfg.min_ev_derived ?? cfg.min_ev_model ?? cfg.min_ev_low;
@@ -830,6 +832,12 @@ const VB = (() => {
   }
 
   async function scan(fair, cfg, job) {
+    // staré férové kurzy = falešné value (Tipsport už se posunul, Pinnacle v datech ještě ne) -> tipy nevydávat
+    const age = Math.round((Date.now() / 1000 - fair.generated) / 60);
+    if (cfg.max_fair_age_min && age > cfg.max_fair_age_min) {
+      return { tips: [], all: [], unmatched: [], kambiFiltered: 0, pp: { exact: 0, alt: 0, kalshi: 0, none: 0 }, offers: 0, fair_age_min: age,
+        log: [`STARÉ DATA: férové kurzy jsou ${age} min staré (limit ${cfg.max_fair_age_min}) – tipy nevydávám, počkej na další běh fair-odds`] };
+    }
     if (job) job.progress = "výpis";
     const { offers, log } = await fetchTipsport(cfg);
     const now = Date.now() / 1000;
@@ -861,6 +869,7 @@ const VB = (() => {
     ev_tiers: [{ min_limit: 0, min_ev: 0.03 }], min_ev_low: 0.03, min_ev_props: 0.03,
     max_ev: 0.2, max_ev_props: 0.3, min_odds: 1.3, max_odds: 5, max_odds_props: 8,
     hours_ahead: 36, hours_ahead_props: 24, min_minutes_to_start: 10,
+    max_fair_age_min: 45, // starší férové kurzy -> žádné tipy (30. 11. 2026: ráno 6 falešných tipů ze 7 h starých dat)
     // detail zápasů: poločasy/třetiny/čtvrtiny, góly týmů, handicapy, rohy, tenisové gamy a sety, fotbalové exotické trhy
     one_per_match: true, detail_concurrency: 5, list_concurrency: 3,
     detail_max: 60, detail_max_tennis: 25, detail_hours_ahead: 30, detail_quota: { fotbal: 15, hokej: 30, basketbal: 30 }, // fotbal z detailu jen dvojitá šance/bez remízy; basket a hokej kvůli bodům hráčů
@@ -876,24 +885,27 @@ const VB = (() => {
     pp_alt_max_sd: 0.5, min_ev_props_derived: 0.05, props_per_match: 3,
     // body hráčů NBA jen z Kalshi (Pinnacle je nemá): méně jistý zdroj -> práh 6 %, ⅛ Kelly
     min_ev_props_kalshi: 0.06, kelly_fraction_kalshi: 0.125,
+    // střelci s limitem Pinnacle pod 250 $: práh 5 % místo 3 % (30. 11. 2026)
+    scorer_low_limit: 250, min_ev_scorer_low: 0.05,
     match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {},
     // Romanův výběr trhů (30. 11. 2026): basket = vítěz zápasu + body hráčů NBA; hokej = střelci + kanadské body;
     // fotbal = výsledek zápasu (1X2, dvojitá šance, bez remízy) + střelci; tenis = vítěz zápasu, vítěz setu,
     // počet setů a handicap ±1.5 setu (= 2:0/0:2), žádné gamy. Ostatní trhy a šipky se netipují.
-    // + handicap a součet bodů v basketu (celý zápas) jen přímo z Pinnacle s limitem >= 1000 $ (NBA, Euroliga):
-    //   nejpřesnější férové kurzy, které skener má.
+    // + navíc (Claude, 30. 11.): hlavní trhy jen přímo z Pinnacle s limitem >= 1000 $ – nejpřesnější férové kurzy:
+    //   basket handicap/součet (NBA, Euroliga), fotbal asijský handicap/součet (top ligy), hokej vítěz/handicap/součet
+    //   vč. prodloužení i v základní době (NHL). Tenis bez gamů na Romanovo přání.
     focus: {
       basketbal: ["^ml2\\|$", "^player_points$", { re: "^(spread|total)\\|", min_limit: 1000, direct: true }],
-      hokej: ["^scorer$", "^player_points$"],
-      fotbal: ["^ml3\\|$", "^dc\\|$", "^dnb\\|$", "^scorer$"],
+      hokej: ["^scorer$", "^player_points$", { re: "^(ml2|ml3|spread|total)(@6)?\\|", min_limit: 1000, direct: true }],
+      fotbal: ["^ml3\\|$", "^dc\\|$", "^dnb\\|$", "^scorer$", { re: "^(spread|total)\\|", min_limit: 1000, direct: true }],
       tenis: ["^ml2(@\\d+)?\\|$", "^total\\|", "^spread\\|-?1\\.5$"],
     },
-    // výpisy: ml2 u hokeje a tenisu jen kvůli výběru zápasů pro detail (kanadské body, sety) – samy se netipují (hokej)
+    // výpisy: ml2 u tenisu a hokeje i kvůli výběru zápasů pro detail (sety, kanadské body)
     sports: {
       basketbal: { tipsport: "Basketbal", markets: { ml2: "WINNER_FINAL_DECISION", total: "ASIAN_TOTAL_MOST_BALANCED_WHOLE_MATCH",
         spread: "ASIAN_HANDICAP_MOST_BALANCED", player_points: "TOTAL_PLAYER" } },
       hokej: { tipsport: "Lední hokej", markets: { ml2: "WINNER_FINAL_DECISION", scorer: "GOAL_SCORERS" } },
-      fotbal: { tipsport: "Fotbal", markets: { ml3: "WINNER_WHOLE_MATCH", scorer: "GOAL_SCORERS" } },
+      fotbal: { tipsport: "Fotbal", markets: { ml3: "WINNER_WHOLE_MATCH", total: "ASIAN_TOTAL_25", scorer: "GOAL_SCORERS" } },
       tenis: { tipsport: "Tenis", markets: { ml2: "WINNER_WHOLE_MATCH" } },
     },
   };

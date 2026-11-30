@@ -2,7 +2,9 @@ name: fair-odds
 
 on:
   schedule:
-    - cron: "*/15 6-22 * * *"   # 7:00–23:45 pražského času (zimní čas)
+    # celý den vč. noci (NBA/NHL začínají 0:00–4:30 Praha) – jinak je "závěrečný" kurz hodiny starý;
+    # minuty mimo :00/:15/:30/:45, kdy GitHub plánované běhy nejvíc zpožďuje
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       test_alert:
