@@ -42,8 +42,10 @@ jobs:
           VB_TEST_ALERT: ${{ inputs.test_alert && '1' || '' }}
         run: python build_fair.py out
 
+      # Upozornění vypnutá (1. 12. 2026). Zapnutí: proměnná repozitáře VB_ALERTS = 1
+      # (Settings → Secrets and variables → Actions → Variables) nebo ruční běh se zaškrtnutým test_alert.
       - name: Upozornění na pohyb kurzů
-        if: hashFiles('out/alert.txt') != ''
+        if: (vars.VB_ALERTS == '1' || inputs.test_alert) && hashFiles('out/alert.txt') != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
