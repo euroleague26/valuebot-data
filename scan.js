@@ -98,6 +98,18 @@ const VB = (() => {
     return Math.max(r, tok);
   }
 
+  // Stejné příjmení, jiné křestní jméno (Alexei vs Ilya Protas, bratři): nejde o stejného člověka.
+  // Kompatibilní křestní jména = stejné první písmeno nebo podobnost >= 0.5 (Alexei/Aliaksei, Mike/Michael, Jegor/Yegor).
+  function firstNameClash(a, b, aliases) {
+    const ta = normalize(a, aliases).split(" ").filter((t) => t.length >= 3);
+    const tb = normalize(b, aliases).split(" ").filter((t) => t.length >= 3);
+    const shared = ta.filter((t) => tb.includes(t));
+    if (!shared.length) return false;
+    const ra = ta.filter((t) => !shared.includes(t)), rb = tb.filter((t) => !shared.includes(t));
+    if (!ra.length || !rb.length) return false;
+    return !ra.some((x) => rb.some((y) => x[0] === y[0] || ratio(x, y) >= 0.5));
+  }
+
   function pairScore(th, ta, ph, pa, al) {
     const straight = (nameSimilarity(th, ph, al) + nameSimilarity(ta, pa, al)) / 2;
     const swapped = (nameSimilarity(th, pa, al) + nameSimilarity(ta, ph, al)) / 2;
@@ -134,7 +146,8 @@ const VB = (() => {
         const ph = sw ? ev.a : ev.h, pa = sw ? ev.h : ev.a;
         const sh = nameSimilarity(t.home, ph, cfg.aliases), sa = nameSimilarity(t.away, pa, cfg.aliases);
         const strong = Math.max(sh, sa), weak = Math.min(sh, sa);
-        if (strong >= 0.95 || (strong >= 0.75 && weak >= 0.35)) anchors.push({ ev, swapped: sw, score: (sh + sa) / 2 });
+        // tenis: shoda jen křestního jména (Michael Vrbenský vs Michael Geerts) není kotva -> jen silná shoda hráče
+        if (strong >= 0.95 || (t.sport !== "tenis" && strong >= 0.75 && weak >= 0.35)) anchors.push({ ev, swapped: sw, score: (sh + sa) / 2 });
       }
     }
     return anchors.length === 1 ? anchors[0] : null;
@@ -592,7 +605,7 @@ const VB = (() => {
       const nk = normalize(pr.pl); // Pinnacle i Kalshi pro stejného hráče = jedna skupina
       if (byName.has(nk)) { byName.get(nk).push(pr); continue; }
       byName.set(nk, [pr]);
-      const s = nameSimilarity(player, pr.pl, al);
+      const s = firstNameClash(player, pr.pl, al) ? Math.min(0.6, nameSimilarity(player, pr.pl, al)) : nameSimilarity(player, pr.pl, al);
       if (!best || s > best[0]) { second = best ? best[0] : second; best = [s, nk, pr.pl]; }
       else if (s > second) second = s;
     }
@@ -910,7 +923,7 @@ const VB = (() => {
     },
   };
 
-  return { normalize, nameSimilarity, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, ppProb, lookupProp, robustDerived, fetchTipsport, fetchDetails, mkey, scan, startScan,
+  return { normalize, nameSimilarity, firstNameClash, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, ppProb, lookupProp, robustDerived, fetchTipsport, fetchDetails, mkey, scan, startScan,
     pickDetails, requiredEv, DEFAULT_CFG };
 })();
 

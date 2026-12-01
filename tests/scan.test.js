@@ -88,6 +88,22 @@ r = VB.matchEvent({ home: "Bourges Ž", away: "Villeneuve Ž", start_ts: now2, c
   [ev("Bourges Basket", "ESB Villeneuve d´Ascq", 0, "France - Ligue Féminine de Basketball")], c2);
 assert.ok(r && r.ev.h === "Bourges Basket", "Bourges");
 console.log("OK Féminine");
+// tenis: shodné jen křestní jméno (Vrbenský Michael x Michael Geerts) se nesmí spárovat záchranou
+r = VB.matchEvent({ home: "Petkovic Mika", away: "Vrbenský Michael", start_ts: now2, sport: "tenis" },
+  [ev("Michael Geerts", "Jacopo Vasami", 1200, "ATP Challenger Hersonissos - R1")], c2);
+assert.strictEqual(r, null, "tenis Michael");
+console.log("OK tenis křestní jméno");
+// hráči: stejné příjmení, jiné křestní jméno (bratři Protasové) -> nespárovat s Ilyou
+assert.ok(VB.firstNameClash("Protas Alexei", "Ilya Protas"), "Protas clash");
+assert.ok(!VB.firstNameClash("Protas Alexei", "Aliaksei Protas"), "Aliaksei ok");
+assert.ok(!VB.firstNameClash("Peterka John-Jason", "JJ Peterka"), "Peterka ok");
+assert.ok(!VB.firstNameClash("Kulich Jiří", "Jiri Kulich"), "Kulich ok");
+const protasGame = { s: "hokej", p: [
+  { k: "scorer", pl: "Ilya Protas", l: null, lim: 250, o: { yes: [0.23, "pi1"], no: [0.77, "pi2"] } },
+  { k: "scorer", pl: "Aliaksei Protas", l: null, lim: 250, o: { yes: [0.1975, "pa1"], no: [0.8025, "pa2"] } }] };
+const hProt = VB.lookupProp(protasGame, "scorer", "Protas Alexei", null, "yes", {}, cfg);
+assert.ok(!hProt || hProt[1] === "pa1", `Protas -> ${hProt && hProt[3]}`);
+console.log("OK Protas");
 
 // 4) odstupňované hranice EV
 assert.strictEqual(VB.requiredEv("ml2", 3000, cfg), 0.03);
