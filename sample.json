@@ -1,0 +1,1942 @@
+{
+ "alpské lyžování": {
+  "n_matchups": 21,
+  "n_markets": 21,
+  "types": [
+   "matchup"
+  ],
+  "matchups": [
+   {
+    "ageLimit": 0,
+    "altTeaser": false,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641608639,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "USA",
+     "id": 302939,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 21,
+     "matchupCountSE": 21,
+     "name": "Giant Slalom Beaver Creek - 0011",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 21,
+      "matchupCountSE": 21,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Fabian Gratz",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Leo Anguenot",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-06T17:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 59930,
+    "startTime": "2026-12-06T17:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 715941808
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": false,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641608640,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "USA",
+     "id": 302939,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 21,
+     "matchupCountSE": 21,
+     "name": "Giant Slalom Beaver Creek - 0011",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 21,
+      "matchupCountSE": 21,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Raphael Haaser",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Sam Maes",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-06T17:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 59930,
+    "startTime": "2026-12-06T17:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 715887649
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": false,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641608645,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "USA",
+     "id": 302939,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 21,
+     "matchupCountSE": 21,
+     "name": "Giant Slalom Beaver Creek - 0011",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 21,
+      "matchupCountSE": 21,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Alex Vinatzer",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Henrik Kristoffersen",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-06T17:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 59930,
+    "startTime": "2026-12-06T17:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 715887576
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": false,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641809335,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "USA",
+     "id": 302939,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 21,
+     "matchupCountSE": 21,
+     "name": "Giant Slalom Beaver Creek - 0011",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 21,
+      "matchupCountSE": 21,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Joshua Sturm",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Alban Elezi Cannaferina",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-06T17:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 59930,
+    "startTime": "2026-12-06T17:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 715887649
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": false,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641830114,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "USA",
+     "id": 302939,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 21,
+     "matchupCountSE": 21,
+     "name": "Giant Slalom Beaver Creek - 0011",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 21,
+      "matchupCountSE": 21,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Atle Lie McGrath",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Alex Vinatzer",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-06T17:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 59930,
+    "startTime": "2026-12-06T17:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 715945338
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": false,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641608643,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "USA",
+     "id": 302939,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 21,
+     "matchupCountSE": 21,
+     "name": "Giant Slalom Beaver Creek - 0011",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 21,
+      "matchupCountSE": 21,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "River Radamus",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Anton Grammel",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-06T17:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 59930,
+    "startTime": "2026-12-06T17:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 715887649
+   }
+  ],
+  "markets": [
+   {
+    "cutoffAt": "2026-12-06T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641608639,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -145
+     },
+     {
+      "designation": "away",
+      "price": 119
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830551150
+   },
+   {
+    "cutoffAt": "2026-12-06T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641830114,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 129
+     },
+     {
+      "designation": "away",
+      "price": -158
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830552369
+   },
+   {
+    "cutoffAt": "2026-12-06T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641809335,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -152
+     },
+     {
+      "designation": "away",
+      "price": 124
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3829698275
+   },
+   {
+    "cutoffAt": "2026-12-06T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641608645,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -113
+     },
+     {
+      "designation": "away",
+      "price": -107
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830543777
+   },
+   {
+    "cutoffAt": "2026-12-06T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641608640,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -123
+     },
+     {
+      "designation": "away",
+      "price": 101
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830451169
+   },
+   {
+    "cutoffAt": "2026-12-06T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641608643,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 101
+     },
+     {
+      "designation": "away",
+      "price": -123
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830436926
+   }
+  ]
+ },
+ "fotbal_units": {
+  "('Regular', True, 'special')": 8189,
+  "('Regular', True, 'matchup')": 138,
+  "('1st Goal', True, 'special')": 312,
+  "('Regular', False, 'matchup')": 639,
+  "('Corners', True, 'matchup')": 161,
+  "('CombinedResult', True, 'special')": 146,
+  "('Bookings', True, 'matchup')": 18,
+  "('4th Goal', True, 'special')": 2,
+  "('Method Of Victory', True, 'special')": 10,
+  "('Place 1st', False, 'special')": 8,
+  "('3rd Goal', True, 'special')": 8,
+  "('2nd Goal', True, 'special')": 4,
+  "('5th Goal', True, 'special')": 1
+ },
+ "fotbal_markets": {
+  "game": [
+   "Vancouver Whitecaps",
+   "San Jose Earthquakes"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    8,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2026-12-06T23:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 175,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641583728,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -229
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 184
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830595659
+   },
+   {
+    "cutoffAt": "2026-12-06T23:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 175,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641583728,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": 192
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": -239
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830595659
+   },
+   {
+    "cutoffAt": "2026-12-06T23:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;tt;2.5;home",
+    "limits": [
+     {
+      "amount": 350,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641583728,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 2.5,
+      "price": 131
+     },
+     {
+      "designation": "under",
+      "points": 2.5,
+      "price": -153
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830595659
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-06T23:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 725,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641583728,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -123
+     },
+     {
+      "designation": "away",
+      "price": 595
+     },
+     {
+      "designation": "draw",
+      "price": 187
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830595659
+   },
+   {
+    "cutoffAt": "2026-12-06T23:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 175,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641583728,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -229
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 184
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830595659
+   },
+   {
+    "cutoffAt": "2026-12-06T23:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 175,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641583728,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": 192
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": -239
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830595659
+   },
+   {
+    "cutoffAt": "2026-12-06T23:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-0.5",
+    "limits": [
+     {
+      "amount": 725,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641583728,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -0.5,
+      "price": -123
+     },
+     {
+      "designation": "away",
+      "points": 0.5,
+      "price": 107
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3830595659
+   }
+  ]
+ },
+ "hokej_units": {
+  "('Shots On Goal', True, 'special')": 82,
+  "('Assists', True, 'special')": 87,
+  "('Regular', False, 'matchup')": 117,
+  "('Goals', True, 'special')": 76,
+  "('Points', True, 'special')": 86,
+  "('Regular', True, 'special')": 53,
+  "('Daily Total', False, 'matchup')": 1,
+  "('Regular', True, 'matchup')": 11,
+  "('Place 1st', False, 'special')": 6
+ },
+ "hokej_markets": {
+  "game": [
+   "Montreal Canadiens",
+   "Ottawa Senators"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    2,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    3,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "spread",
+    2,
+    null,
+    false
+   ],
+   [
+    "spread",
+    2,
+    null,
+    true
+   ],
+   [
+    "spread",
+    3,
+    null,
+    false
+   ],
+   [
+    "spread",
+    3,
+    null,
+    true
+   ],
+   [
+    "spread",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    6,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    2,
+    null,
+    false
+   ],
+   [
+    "total",
+    2,
+    null,
+    true
+   ],
+   [
+    "total",
+    3,
+    null,
+    false
+   ],
+   [
+    "total",
+    3,
+    null,
+    true
+   ],
+   [
+    "total",
+    6,
+    null,
+    false
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2026-12-07T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641409808,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -164
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 135
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830576134
+   },
+   {
+    "cutoffAt": "2026-12-07T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641409808,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -152
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 125
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830576134
+   },
+   {
+    "cutoffAt": "2026-12-07T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;3;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641409808,
+    "period": 3,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -228
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 183
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830576134
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-07T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641409808,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -116
+     },
+     {
+      "designation": "away",
+      "price": -100
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830576134
+   },
+   {
+    "cutoffAt": "2026-12-07T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641409808,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -164
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 135
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830576134
+   },
+   {
+    "cutoffAt": "2026-12-07T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641409808,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -152
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 125
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830576134
+   },
+   {
+    "cutoffAt": "2026-12-07T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-0.5",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641409808,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -0.5,
+      "price": 173
+     },
+     {
+      "designation": "away",
+      "points": 0.5,
+      "price": -205
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3830576134
+   }
+  ]
+ },
+ "basketbal_units": {
+  "('Assists', True, 'special')": 38,
+  "('Regular', False, 'matchup')": 176,
+  "('Points', True, 'special')": 118,
+  "('Threes Made', True, 'special')": 63,
+  "('Rebounds', True, 'special')": 69,
+  "('Regular', True, 'special')": 6,
+  "('Regular', False, 'special')": 3,
+  "('Regular', True, 'matchup')": 44,
+  "('Pts & Rebs & Asts', True, 'special')": 24,
+  "('Place 1st', False, 'special')": 2
+ },
+ "basketbal_markets": {
+  "game": [
+   "Utah Jazz",
+   "Milwaukee Bucks"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    3,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    4,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "spread",
+    3,
+    null,
+    false
+   ],
+   [
+    "spread",
+    3,
+    null,
+    true
+   ],
+   [
+    "spread",
+    4,
+    null,
+    false
+   ],
+   [
+    "spread",
+    4,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    4,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    4,
+    "home",
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    3,
+    null,
+    false
+   ],
+   [
+    "total",
+    3,
+    null,
+    true
+   ],
+   [
+    "total",
+    4,
+    null,
+    false
+   ],
+   [
+    "total",
+    4,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2026-12-06T22:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;tt;116.5;home",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641408507,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 116.5,
+      "price": -109
+     },
+     {
+      "designation": "under",
+      "points": 116.5,
+      "price": -107
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830562353
+   },
+   {
+    "cutoffAt": "2026-12-06T22:10:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;114.5;home",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641408507,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 114.5,
+      "price": -148
+     },
+     {
+      "designation": "under",
+      "points": 114.5,
+      "price": 123
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830562353
+   },
+   {
+    "cutoffAt": "2026-12-06T22:10:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;115.5;home",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641408507,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 115.5,
+      "price": -128
+     },
+     {
+      "designation": "under",
+      "points": 115.5,
+      "price": 107
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830562353
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-06T22:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 3000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641408507,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -140
+     },
+     {
+      "designation": "away",
+      "price": 124
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830562353
+   },
+   {
+    "cutoffAt": "2026-12-06T22:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;57.5;home",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641408507,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 57.5,
+      "price": -104
+     },
+     {
+      "designation": "under",
+      "points": 57.5,
+      "price": -112
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830562353
+   },
+   {
+    "cutoffAt": "2026-12-06T22:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;55.5;away",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641408507,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 55.5,
+      "price": -112
+     },
+     {
+      "designation": "under",
+      "points": 55.5,
+      "price": -104
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3830562353
+   },
+   {
+    "cutoffAt": "2026-12-06T22:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-1.5",
+    "limits": [
+     {
+      "amount": 5000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641408507,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -1.5,
+      "price": -108
+     },
+     {
+      "designation": "away",
+      "points": 1.5,
+      "price": -104
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3830562353
+   }
+  ]
+ },
+ "tenis_units": {
+  "('Sets', False, 'matchup')": 41,
+  "('Sets', True, 'matchup')": 10,
+  "('Games', True, 'matchup')": 51
+ },
+ "tenis_markets": {
+  "game": [
+   "Fermin Tenti",
+   "Tsz Fu Wong"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ]
+  ],
+  "team_total_rows": [],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-06T19:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 125,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641805395,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -424
+     },
+     {
+      "designation": "away",
+      "price": 296
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3830420405
+   }
+  ]
+ }
+}
