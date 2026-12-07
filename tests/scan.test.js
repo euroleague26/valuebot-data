@@ -540,3 +540,14 @@ console.log("OK jeden tip na zápas");
   const ts = VB.scan({ generated: Date.now() / 1000, games: [] }, { ...VB.DEFAULT_CFG });
   ts.then((r) => { assert.ok(/pozastaven/.test(r.log[0]) && r.tips.length === 0); console.log("OK Betano parser, detail, sken; Tipsport pozastaven"); });
 }
+
+// párování: shoda jen v obecných slovech (Town, City) není stejný zápas; rezervy a U19 se párují dál
+{
+  const c3 = { match_time_tolerance_min: 20, match_min_score: 0.62, match_min_margin: 0.08, aliases: {} };
+  const g = (h, a) => ({ h, a, t: 1000, lg: "", m: {}, p: [] });
+  assert.strictEqual(VB.matchEvent({ home: "Malvern Town", away: "Bath City", start_ts: 1000, sport: "fotbal" }, [g("Bedford Town", "Oxford City")], c3), null);
+  assert.ok(VB.matchEvent({ home: "Cordoba CF B", away: "Real Betis Balompie C", start_ts: 1000, sport: "fotbal" }, [g("Cordoba II", "Real Betis III")], c3));
+  assert.ok(VB.matchEvent({ home: "Manchester United U19", away: "RB Leipzig U19", start_ts: 1000, sport: "fotbal" }, [g("Manchester United", "RB Leipzig")], c3));
+  assert.ok(VB.matchEvent({ home: "Hradec Králové", away: "HC Litvínov", start_ts: 1000, sport: "hokej" }, [g("Mountfield HK", "HC Litvinov")], c3));
+  console.log("OK obecná slova v názvech");
+}

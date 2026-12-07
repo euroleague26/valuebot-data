@@ -110,6 +110,16 @@ const VB = (() => {
     return !ra.some((x) => rb.some((y) => x[0] === y[0] || ratio(x, y) >= 0.5));
   }
 
+  // Obecná slova v názvech klubů: shoda jen v nich není shoda týmu ("Malvern Town - Bath City" ≠ "Bedford Town - Oxford City").
+  const GENERIC = new Set(["town", "city", "united", "utd", "rovers", "athletic", "county", "wanderers", "borough", "albion", "sporting",
+    "real", "club", "fc", "afc", "sc", "cf", "fk", "sk", "u17", "u18", "u19", "u20", "u21", "u23", "ii", "iii", "b", "c", "reserves", "women", "w"]);
+  function coreSim(a, b, al) {
+    const core = (s) => { const n = normalize(s, al), t = n.split(" ").filter((x) => !GENERIC.has(x)); return t.length ? t.join(" ") : n; };
+    return nameSimilarity(core(a), core(b), al);
+  }
+  // aspoň jeden tým se musí shodovat i bez obecných slov
+  const coreOk = (th, ta, ph, pa, sw, al) => Math.max(coreSim(th, sw ? pa : ph, al), coreSim(ta, sw ? ph : pa, al)) >= 0.6;
+
   function pairScore(th, ta, ph, pa, al) {
     const straight = (nameSimilarity(th, ph, al) + nameSimilarity(ta, pa, al)) / 2;
     const swapped = (nameSimilarity(th, pa, al) + nameSimilarity(ta, ph, al)) / 2;
@@ -129,6 +139,7 @@ const VB = (() => {
         if (pw !== tw) continue;
       }
       const [score, sw] = pairScore(t.home, t.away, ev.h, ev.a, cfg.aliases);
+      if (!coreOk(t.home, t.away, ev.h, ev.a, sw, cfg.aliases)) continue;
       scored.push([score, sw, ev]);
       inWindow.push(ev);
     }
