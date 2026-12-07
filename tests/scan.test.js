@@ -462,3 +462,81 @@ console.log("OK jeden tip na zápas");
   assert.deepStrictEqual(run([2.7, 3.55]), ["ml2|P|5.0", "scorer|K|8.0", "scorer|P|6.5"]);
   console.log("OK střelci Kalshi / nízký limit a NHL hlavní trhy");
 }
+
+// ---- Betano: výpis a detail zápasu (syrová data z betanoExtract) ----
+{
+  const s = (name, price, handicap = 0, fullName = null, col = 0) => [name, price, handicap, fullName, col];
+  const st2 = (now + 3 * 3600) * 1000;
+  const bList = { sport: "basketbal", kind: "list", events: [{ id: "1", name: "Indiana Pacers - Miami Heat", url: "/zapas-sance/x/1/", start: st2, lg: "USA - NBA",
+    parts: ["Indiana Pacers", "Miami Heat"], mk: [
+      { t: "H2HT", n: "Vítěz", s: [s("Indiana Pacers", 1.75, 0, "Indiana Pacers"), s("Miami Heat", 2.3, 0, "Miami Heat")] },
+      { t: "FHOT", n: "Handicap", s: [s("Indiana Pacers -2.5", 1.93, -2.5, "Indiana Pacers"), s("Miami Heat +2.5", 1.87, 2.5, "Miami Heat")] },
+      { t: "FTPO", n: "Celkový počet bodů", s: [s("Více než 235.5", 1.9, 235.5), s("Méně než 235.5", 1.91, 235.5)] }] }] };
+  const bDet = { sport: "basketbal", kind: "event", events: [{ ...bList.events[0], mk: [
+    { t: "PLNP", n: "Body", s: [], tl: { title: "Body", cols: [], rows: [{ title: "Pascal Siakam", s: [s("22+", 1.6), s("23+", 1.95), s("24+", 1.9)] }] } },
+    { t: "FTPO", n: "Celkový počet bodů", s: [], tl: { title: "Celkový počet bodů", cols: ["Více než", "Méně než"], rows: [{ title: "228.5", s: [s("Více než 228.5", 1.45, 228.5), s("Méně než 228.5", 2.5, 228.5)] }] } },
+    { t: "FT1H", n: "První čtvrtina - Handicap", s: [s("Indiana Pacers -1.5", 2.1, -1.5), s("Miami Heat +1.5", 1.75, 1.5)] }] }] };
+  const bo = [...VB.parseBetano(bList.events[0], "basketbal"), ...VB.parseBetano(bDet.events[0], "basketbal")];
+  const bk = bo.map((o) => (o.market === "detail" ? `${o.fkeys[0]}#${o.selection}@${o.odds}` : `${o.market}:${o.player}:${o.line}:${o.selection}@${o.odds}`)).sort();
+  assert.deepStrictEqual(bk, ["ml2|#away@2.3", "ml2|#home@1.75", "player_points:Pascal Siakam:21.5:over@1.6", "player_points:Pascal Siakam:22.5:over@1.95",
+    "player_points:Pascal Siakam:23.5:over@1.9", "spread@3|-1.5#away@1.75", "spread@3|-1.5#home@2.1", "spread|-2.5#away@1.87", "spread|-2.5#home@1.93",
+    "total|228.5#over@1.45", "total|228.5#under@2.5", "total|235.5#over@1.9", "total|235.5#under@1.91"], JSON.stringify(bk));
+  assert.ok(bo.every((o) => o.book === "Betano" && o.url.startsWith("https://www.betano.cz/") && o.match_id === "betano:1"));
+
+  // fotbal: 1X2 jmény 1/0/2, dvojitá šance ve výpisu (10/02/12) i v detailu (A nebo Remíza), bez remízy, střelci jen sloupec Ano
+  const fe = { id: "2", name: "Viking FK - Feyenoord Rotterdam", url: "/zapas-sance/y/2/", start: st2, lg: "Liga mistrů", parts: ["Viking FK", "Feyenoord Rotterdam"], mk: [
+    { t: "MRES", n: "Výsledek zápasu", s: [s("1", 2.3, 0, "Viking FK"), s("0", 3.9, 0, "Remíza"), s("2", 2.7, 0, "Feyenoord Rotterdam")] },
+    { t: "DBLC", n: "Dvojitá šance", s: [s("10", 1.47), s("02", 1.62), s("12", 1.25)] },
+    { t: "DBLC", n: "Dvojitá šance", s: [s("Viking FK nebo Remíza", 1.48), s("Feyenoord Rotterdam nebo Remíza", 1.6), s("Viking FK nebo Feyenoord Rotterdam", 1.24)] },
+    { t: "DNOB", n: "Sázka bez remízy", s: [s("Viking FK", 1.75), s("Feyenoord Rotterdam", 2.02)] },
+    { t: "CSFT", n: "Přesný výsledek", s: [s("2 - 1", 10.25)] },
+    { t: "PSCR", n: "Vstřelí gól", s: [], tl: { title: "Střelec gólu", cols: ["Ano", "První", "Poslední"], rows: [{ title: "Nacho Ferri", s: [s("Nacho Ferri (Viking FK)", 2.15, 0, null, 0), s("Nacho Ferri (Viking FK)", 5.7, 0, null, 1)] }] } }] };
+  const fo = VB.parseBetano(fe, "fotbal");
+  const fk3 = fo.map((o) => (o.market === "detail" ? `${o.fkeys.join("/")}#${o.selection}@${o.odds}` : `${o.market}:${o.player}:${o.selection}@${o.odds}`)).sort();
+  assert.deepStrictEqual(fk3, ["cs|#2:1@10.25", "dc|#12@1.25", "dc|#1x@1.48", "dc|#x2@1.62", "ml2|/dnb|#away@2.02", "ml2|/dnb|#home@1.75",
+    "ml3|#away@2.7", "ml3|#draw@3.9", "ml3|#home@2.3", "scorer:Nacho Ferri:yes@2.15"], JSON.stringify(fk3));
+
+  // hokej: výsledek v základní době (@6), vítěz vč. prodloužení, 1. třetina z názvu; handicap AHOT se nebere
+  const he = { id: "3", name: "Carolina Hurricanes - New York Rangers", url: "/z/3/", start: st2, lg: "USA - NHL", parts: ["Carolina Hurricanes", "New York Rangers"], mk: [
+    { t: "MRES", n: "Výsledek (zákl. hrací doba)", s: [s("1", 1.52), s("0", 4.4), s("2", 4.9)] },
+    { t: "H2HT", n: "Vítěz", s: [s("Carolina Hurricanes", 1.3), s("New York Rangers", 3.25)] },
+    { t: "DBLC", n: "Dvojitá šance (zákl. hrací doba)", s: [s("Carolina Hurricanes/Remíza", 1.16), s("New York Rangers/Remíza", 2.22)] },
+    { t: "AHOT", n: "Handicap", s: [s("Carolina Hurricanes -1.5", 2.4, -1.5)] },
+    { t: "A3088", n: "Třetina 1 - Výsledek", s: [s("Carolina Hurricanes", 2.05), s("Remíza", 2.75)] },
+    { t: "HCTG", n: "Počet gólů (zákl. hrací doba)", s: [s("Více než 5.5", 1.9, 5.5)] }] };
+  const hk2 = VB.parseBetano(he, "hokej").map((o) => `${o.fkeys[0]}#${o.selection}`).sort();
+  assert.deepStrictEqual(hk2, ["dc@6|#1x", "dc@6|#x2", "ml2|#away", "ml2|#home", "ml3@1|#draw", "ml3@1|#home", "ml3@6|#away", "ml3@6|#draw", "ml3@6|#home", "total@6|5.5#over"], JSON.stringify(hk2));
+
+  // tenis: sety (2-0, vyhraje set, oba vyhrají set), vítěz setu z řádku tabulky; u hry na 3 vítězné sety se sety neberou
+  const te = { id: "4", name: "Federico Arnaboldi - Kenta Miyoshi", url: "/z/4/", start: st2, lg: "Challenger - Kodaň", parts: ["Federico Arnaboldi", "Kenta Miyoshi"], mk: [
+    { t: "HTOH", n: "Vítěz", s: [s("Federico Arnaboldi", 3.7), s("Kenta Miyoshi", 1.23)] },
+    { t: "STWN", n: "Vítěz setu (Set 1)", s: [], tl: { title: "Vítěz setu", cols: [], rows: [{ title: "1", s: [s("Federico Arnaboldi", 2.95), s("Kenta Miyoshi", 1.3)] }] } },
+    { t: "BTOF", n: "Přesný výsledek", s: [s("0 - 2", 1.67), s("2 - 1", 6.7)] },
+    { t: "P1WS", n: "Federico Arnaboldi Vyhraje set", s: [s("Ano", 2.07), s("Ne", 1.67)] },
+    { t: "P2WS", n: "Kenta Miyoshi Vyhraje set", s: [s("Ano", 1.08)] },
+    { t: "BPWS", n: "Oba hráči vyhrají set", s: [s("Ano", 2.55)] }] };
+  const tk2 = VB.parseBetano(te, "tenis").map((o) => `${o.fkeys[0]}#${o.selection}@${o.odds}`).sort();
+  assert.deepStrictEqual(tk2, ["ml2@1|#away@1.3", "ml2@1|#home@2.95", "ml2|#away@1.23", "ml2|#home@3.7", "spread|-1.5#away@1.08",
+    "spread|1.5#away@1.67", "spread|1.5#home@2.07", "total|2.5#over@2.55"], JSON.stringify(tk2));
+  const te5 = { ...te, mk: [...te.mk, { t: "BTOF", n: "Přesný výsledek", s: [s("3 - 0", 3)] }] };
+  assert.ok(!VB.parseBetano(te5, "tenis").some((o) => /spread|total/.test(o.fkeys[0])));
+
+  // end-to-end: value na Betanu + výběr detailu + pozastavený Tipsport
+  const bfair = { generated: Math.floor(Date.now() / 1000), games: [{ s: "basketbal", h: "Indiana Pacers", a: "Miami Heat", t: st2 / 1000, lg: "NBA", m: {
+    "ml2|": { home: [0.55, "b1"], away: [0.45, "b2"], _l: 5000 }, "spread|-2.5": { home: [0.5, "b3"], away: [0.5, "b4"], _l: 3000 },
+    "total|235.5": { over: [0.5, "b5"], under: [0.5, "b6"], _l: 3000 }, "total|236": { over: [0.49, "b7"], under: [0.51, "b8"], _l: 3000 } },
+    p: [{ k: "player_points", pl: "Pascal Siakam", l: 22.5, lim: 1000, o: { over: [0.56, "pp1"], under: [0.44, "pp2"] } }] }] };
+  const bcfg = { ...VB.DEFAULT_CFG };
+  const tg = VB.betanoTargets(bfair, bcfg, [bList], now);
+  assert.deepStrictEqual(tg.map((t) => t.url), ["https://www.betano.cz/zapas-sance/x/1/"]);
+  assert.strictEqual(VB.betanoTargets(bfair, bcfg, [bList, bDet], now).length, 0); // detail už načtený
+  // čas: zápas za 3 h od "now" testu; betanoScan bere skutečný čas -> posun začátku do budoucnosti
+  const shift = (p) => ({ ...p, events: p.events.map((e) => ({ ...e, start: Date.now() + 3 * 3600e3 })) });
+  bfair.games[0].t = Date.now() / 1000 + 3 * 3600;
+  const br = VB.betanoScan(bfair, bcfg, [shift(bList), shift(bDet)]);
+  const bt2 = br.tips.map((t) => `${t.book}:${t.market}:${t.player || ""}:${t.selection}@${t.odds}`).sort();
+  // Miami 2.3 × 0.45 = +3.5 %; Siakam více než 22.5 @1.95 × 0.56 = +9.2 %
+  assert.deepStrictEqual(bt2, ["Betano:detail::away@2.3", "Betano:player_points:Pascal Siakam:over@1.95"], JSON.stringify(bt2));
+  const ts = VB.scan({ generated: Date.now() / 1000, games: [] }, { ...VB.DEFAULT_CFG });
+  ts.then((r) => { assert.ok(/pozastaven/.test(r.log[0]) && r.tips.length === 0); console.log("OK Betano parser, detail, sken; Tipsport pozastaven"); });
+}

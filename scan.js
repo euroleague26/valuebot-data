@@ -121,7 +121,7 @@ const VB = (() => {
 
   function matchEvent(t, cands, cfg) {
     const scored = [], inWindow = [];
-    const tw = isWomen(t.home, WOMEN_TS) || isWomen(t.away, WOMEN_TS) || /ženy/i.test(t.competition || "");
+    const tw = isWomen(t.home, WOMEN_TS) || isWomen(t.away, WOMEN_TS) || /ženy|\(ž\)/i.test(t.competition || "");
     for (const ev of cands) {
       if (Math.abs(ev.t - t.start_ts) > cfg.match_time_tolerance_min * 60) continue;
       if (ev.lg !== undefined || ev.h) { // ženy se párují jen se ženami (Pinnacle: „Women“ v lize)
@@ -805,7 +805,7 @@ const VB = (() => {
       const keys = Object.keys(m.ev.m || {});
       const lim = Math.max(0, ...keys.map((k) => m.ev.m[k]._l || 0));
       const base = { sport: o.sport, match_id: o.match_id, name: o.name, competition: o.competition, home: o.home, away: o.away,
-        start_ts: o.start_ts, url: o.url, player: null };
+        start_ts: o.start_ts, url: o.url, player: null, book: o.book || "Tipsport" };
       seen.set(o.match_id, { base, lim, n: keys.length });
     }
     const all = [...seen.values()].filter((x) => x && x.n > 3);
@@ -851,6 +851,11 @@ const VB = (() => {
       return { tips: [], all: [], unmatched: [], kambiFiltered: 0, pp: { exact: 0, alt: 0, kalshi: 0, none: 0 }, offers: 0, fair_age_min: age,
         log: [`STARÉ DATA: férové kurzy jsou ${age} min staré (limit ${cfg.max_fair_age_min}) – tipy nevydávám, počkej na další běh fair-odds`] };
     }
+    // Tipsport jde dočasně vypnout (cfg.books.tipsport = false, 7. 12. 2026: Roman sází na Betanu)
+    if (cfg.books && cfg.books.tipsport === false) {
+      return { tips: [], all: [], unmatched: [], kambiFiltered: 0, pp: { exact: 0, alt: 0, kalshi: 0, none: 0 }, offers: 0, fair_age_min: age,
+        log: ["Tipsport je pozastavený (cfg.books.tipsport = false) – skenuj Betano (VB.betano…)"] };
+    }
     if (job) job.progress = "výpis";
     const { offers, log } = await fetchTipsport(cfg);
     const now = Date.now() / 1000;
@@ -875,7 +880,193 @@ const VB = (() => {
     return job;
   }
 
+  // ---- Betano (www.betano.cz) ----
+  // Betano se nečte jeho API: skener jen přečte data, která už má otevřená stránka v prohlížeči –
+  // výpis „Nadcházející“ (stav aplikace: upcoming.blocks) a detail zápasu (window.initial_state, záložka Populární).
+  // Mezi stránkami přechází browser_repl (skill najdi-value), výpočet běží v druhém tabu (betanoTargets, betanoScan).
+
+  // Běží na stránce betano.cz; předává se jako text (String(VB.betanoExtract)), proto nesmí nic brát zvenku.
+  function betanoExtract() {
+    const sel = (s) => [s.name || "", +s.price, s.handicap ?? 0, s.fullName || null, s.columnIndex ?? 0];
+    const mk = (m) => {
+      const o = { t: String(m.type), n: m.name || "", s: (m.selections || []).map(sel) };
+      const tl = m.tableLayout;
+      if (tl && tl.rows) o.tl = { title: tl.title || "", cols: (tl.columnTitles || []).map((c) => c.title || ""),
+        rows: tl.rows.map((r) => ({ title: r.title || "", s: (r.groupSelections || []).flatMap((g) => g.selections || []).map(sel) })) };
+      return o;
+    };
+    const ev = (e) => ({ id: String(e.id), name: e.name || "", url: e.url || "", start: e.startTime,
+      lg: [e.regionName, e.leagueName].filter(Boolean).join(" - "), parts: (e.participants || []).map((p) => p.name),
+      mk: [...(e.markets || []), ...(e.sixPackBlocks || []).flatMap((b) => b.columns || [])].map(mk) });
+    const d = window.initial_state && window.initial_state.data;
+    if (d && d.event && d.event.markets) return { kind: "event", events: [ev(d.event)] };
+    const root = document.querySelector("#app");
+    const store = root && root.__vue_app__ && root.__vue_app__.config.globalProperties.$store;
+    const u = store && store.state.upcoming;
+    if (!u) return { kind: "none", events: [] };
+    return { kind: "list", loading: !!u.isContentLoading, content: u.contentUrl || "",
+      days: ((u.calendar && u.calendar.dates) || []).filter((x) => !x.hours).map((x) => x.date),
+      events: (u.blocks || []).flatMap((b) => (b.events || []).map(ev)) };
+  }
+
+  // typ trhu Betana -> [trh, část, druh výběru]. Část: 0 celý zápas (basket a tenis vč. prodloužení), 6 hokej základní doba,
+  // 1 = 1. poločas / třetina, basket čtvrtiny n+2 (shodně s PER u Tipsportu); "per" = číslo části z názvu trhu, "row" = z řádku tabulky.
+  // Hokejový handicap AHOT vynechán: Betano neuvádí, jestli je vč. prodloužení.
+  const BT_MAP = {
+    basketbal: { H2HT: ["ml2", 0, "side"], FHOT: ["spread", 0, "hcp"], FTPO: ["total", 0, "ou"], OUHO: ["tth", 0, "ou"], OUAO: ["tta", 0, "ou"],
+      "1DNB": ["ml2", 1, "side"], FAHT: ["spread", 1, "hcp"], OUH1: ["total", 1, "ou"], FH1H: ["tth", 1, "ou"], FH1A: ["tta", 1, "ou"],
+      T1DN: ["ml2", 3, "side"], FT1H: ["spread", 3, "hcp"], FP1O: ["total", 3, "ou"] },
+    hokej: { H2HT: ["ml2", 0, "side"], MRES: ["ml3", 6, "res"], DBLC: ["dc", 6, "dc"], HCTG: ["total", 6, "ou"],
+      HGTO: ["tth", 6, "ou"], AGTO: ["tta", 6, "ou"], A3088: ["ml3", "per", "res"], TGPR: ["total", "per", "ou"] },
+    fotbal: { MRES: ["ml3", 0, "res"], DBLC: ["dc", 0, "dc"], DNOB: ["dnb", 0, "side"], HCTG: ["total", 0, "ou"],
+      OUHG: ["tth", 0, "ou"], OUAG: ["tta", 0, "ou"], H1RS: ["ml3", 1, "res"], OUH1: ["total", 1, "ou"], BTSC: ["btts", 0, "yn"],
+      CSFT: ["cs", 0, "cs"], CNOU: ["c_total", 0, "ou"], XOF2: ["c_tth", 0, "ou"], YOF2: ["c_tta", 0, "ou"], COU1: ["c_total", 1, "ou"] },
+    // tenis: gamy (g_) se párují jen s gamy Pinnacle; sety: 2-0 / 0-2, „vyhraje set“ = ±1.5 setu, „oba vyhrají set“ = víc než 2.5 setu
+    tenis: { HTOH: ["ml2", 0, "side"], HTHP: ["ml2", 0, "side"], STWN: ["ml2", "row", "side"], TGHC: ["g_spread", 0, "hcp"],
+      FTGO: ["g_total", 0, "ou"], TGOU: ["g_total", 0, "ou"], BTOF: ["spread", 0, "sets"], BPWS: ["total", 0, "both"],
+      P1WS: ["spread", 0, "p1"], P2WS: ["spread", 0, "p2"] },
+  };
+  const BT_SLUG = { fotbal: "fotbal", hokej: "ledni-hokej", basketbal: "basketbal", tenis: "tenis" };
+  const bkey = (mk, per, line) => `${mk}${per ? "@" + per : ""}|${line === null || line === undefined ? "" : Number(line)}`;
+
+  // syrová událost z betanoExtract -> nabídky ve stejném tvaru jako detail Tipsportu (market "detail" + fkeys) a props
+  function parseBetano(e, sport) {
+    const map = BT_MAP[sport];
+    if (!map) return [];
+    let [H, A] = e.parts && e.parts.length === 2 ? e.parts : (e.name || "").split(" - ");
+    if (!H || !A) return [];
+    H = H.trim(); A = A.trim();
+    const base = { sport, match_id: `betano:${e.id}`, name: e.name || `${H} - ${A}`, competition: e.lg || "", home: H, away: A,
+      start_ts: e.start / 1000, url: "https://www.betano.cz" + (e.url || ""), player: null, book: "Betano" };
+    const side = (txt) => {
+      const t = (txt || "").trim(), mh = t === H || t.startsWith(H + " "), ma = t === A || t.startsWith(A + " ");
+      if (mh && ma) return H.length >= A.length ? "home" : "away";
+      return mh ? "home" : ma ? "away" : null;
+    };
+    const num = (s) => { const f = String(s || "").match(/[-+]?\d+(?:[.,]\d+)?/g); return f ? parseFloat(f[f.length - 1].replace(",", ".")) : null; };
+    const out = [], best = new Map();
+    const bo5 = e.mk.some((m) => m.t === "BTOF" && m.s.some((s) => /^3\s*-/.test(s[0])));
+    for (const m of e.mk) {
+      // props: body hráčů (basket, milníky „N+“ nebo méně/více) a střelci (fotbal, hokej; sloupec „Ano“)
+      if (m.tl && ((sport === "basketbal" && m.t === "PLNP") || ((sport === "fotbal" || sport === "hokej") && m.t === "PSCR"))) {
+        const market = m.t === "PLNP" ? "player_points" : "scorer";
+        for (const r of m.tl.rows) {
+          const player = (r.title || "").trim();
+          if (!player) continue;
+          for (const [nm, odd, , , col] of r.s) {
+            if (!(odd > 1)) continue;
+            let sel, line = null;
+            if (market === "scorer") { if (col !== 0) continue; sel = "yes"; }
+            else {
+              const mm = nm.match(/^(\d+)\+$/), ou = nm.match(/^(Více|Méně) než ([\d.,]+)$/);
+              if (mm) { sel = "over"; line = +mm[1] - 0.5; }
+              else if (ou) { sel = ou[1] === "Více" ? "over" : "under"; line = parseFloat(ou[2].replace(",", ".")); }
+              else continue;
+            }
+            const key = `${market}|${player}|${line}|${sel}`, prev = best.get(key);
+            if (prev && prev.odds >= odd) continue;
+            best.set(key, { ...base, market, player, line, selection: sel, odds: odd,
+              label: market === "scorer" ? `Střelec gólu ${player}: dá gól` : `Body hráče ${player}: ${sel === "over" ? "více" : "méně"} než ${line}` });
+          }
+        }
+        continue;
+      }
+      const spec = map[m.t];
+      if (!spec) continue;
+      const [mk, per0, kind] = spec;
+      if (bo5 && ["sets", "both", "p1", "p2"].includes(kind)) continue;
+      const rows = m.tl ? m.tl.rows.map((r) => [r.title, r.s]) : [];
+      if (m.s.length) rows.unshift([null, m.s]);
+      for (const [rt, sels] of rows) {
+        let per = per0;
+        if (per0 === "per") { const pm = (m.n || "").match(/(?:Třetina|Čtvrtina|Poločas|Set)\s*(\d+)/i); per = pm ? +pm[1] : null; }
+        if (per0 === "row") per = /^\d+$/.test(String(rt || "").trim()) ? +rt : null;
+        if (per === null) continue;
+        for (const [nm0, odd, hc, full] of sels) {
+          if (!(odd > 1)) continue;
+          const nm = nm0.trim();
+          let r = null; // [klíče, výběr, linie]
+          if (kind === "side") {
+            const sd = side(nm) || side(full);
+            if (sd) r = [mk === "dnb" ? [bkey("ml2", per), bkey("dnb", per)] : [bkey(mk, per)], sd, null];
+          } else if (kind === "res") {
+            const sd = { 1: "home", 0: "draw", 2: "away", "Remíza": "draw" }[nm] || side(nm);
+            if (sd) r = [[bkey(mk, per)], sd, null];
+          } else if (kind === "dc") {
+            let sd = { 10: "1x", "1X": "1x", "02": "x2", X2: "x2", 12: "12" }[nm];
+            if (!sd) {
+              const parts = nm.split(/\s*\/\s*|\s+nebo\s+/);
+              if (parts.length === 2) {
+                const dr = parts.findIndex((p) => /^remíza$/i.test(p));
+                if (dr < 0) sd = side(parts[0]) && side(parts[1]) ? "12" : null;
+                else { const o = side(parts[1 - dr]); sd = o === "home" ? "1x" : o === "away" ? "x2" : null; }
+              }
+            }
+            if (sd) r = [[bkey(mk, per)], sd, null];
+          } else if (kind === "hcp") {
+            const sd = side(nm) || side(full), L = hc || num(nm);
+            if (sd && L !== null) { const hl = sd === "home" ? L : -L; r = [[bkey(mk, per, hl)], sd, hl]; }
+          } else if (kind === "ou") {
+            const ou = nm.match(/^(Více|Méně) než/), L = hc || num(nm);
+            if (ou && L !== null) r = [[bkey(mk, per, L)], ou[1] === "Více" ? "over" : "under", L];
+          } else if (kind === "yn") {
+            const sd = { Ano: "yes", Ne: "no" }[nm]; if (sd) r = [[bkey(mk, per)], sd, null];
+          } else if (kind === "cs") {
+            const cm = nm.match(/^(\d+)\s*-\s*(\d+)$/); if (cm) r = [[bkey(mk, per)], `${cm[1]}:${cm[2]}`, null];
+          } else if (kind === "sets") {
+            if (/^2\s*-\s*0$/.test(nm)) r = [[bkey("spread", 0, -1.5)], "home", -1.5];
+            else if (/^0\s*-\s*2$/.test(nm)) r = [[bkey("spread", 0, 1.5)], "away", 1.5];
+          } else if (kind === "both") {
+            const sd = { Ano: "over", Ne: "under" }[nm]; if (sd) r = [[bkey("total", 0, 2.5)], sd, 2.5];
+          } else if (kind === "p1" || kind === "p2") {
+            const yes = { Ano: true, Ne: false }[nm];
+            if (yes !== undefined) {
+              const hl = kind === "p1" ? 1.5 : -1.5; // domácí +1.5 = domácí vyhraje set; hosté +1.5 = linie domácích -1.5
+              r = [[bkey("spread", 0, hl)], (kind === "p1") === yes ? "home" : "away", hl];
+            }
+          }
+          if (!r) continue;
+          const lineKey = `${r[0][0]}#${r[1]}`, prev = best.get(lineKey);
+          if (prev && prev.odds >= odd) continue;
+          best.set(lineKey, { ...base, market: "detail", fkeys: r[0], selection: r[1], line: r[2], odds: odd,
+            label: `${m.n}${rt && per0 !== "row" ? " – " + rt : ""}: ${nm}`, table: m.t,
+            push: r[2] !== null && Number.isInteger(r[2]) && /total|tth|tta|spread/.test(r[0][0]) });
+        }
+      }
+    }
+    out.push(...best.values());
+    return out;
+  }
+
+  const betanoOffers = (pages) => pages.flatMap((p) => (p.events || []).flatMap((e) => parseBetano(e, p.sport)));
+
+  // které zápasy otevřít v detailu (body hráčů, střelci, další linie): spárované s Pinnacle, podle limitu, kvóty z cfg.betano.detail
+  function betanoTargets(fair, cfg, pages, now) {
+    const offers = betanoOffers(pages), have = new Set();
+    for (const p of pages) if (p.kind === "event") for (const e of p.events) have.add(`betano:${e.id}`);
+    const c2 = { ...cfg, ...((cfg.betano && cfg.betano.detail) || {}) };
+    return pickDetails(offers.filter((o) => !have.has(o.match_id)), fair, c2, now).map((t) => ({ sport: t.base.sport, url: t.base.url, name: t.base.name }));
+  }
+
+  function betanoScan(fair, cfg, pages) {
+    const age = Math.round((Date.now() / 1000 - fair.generated) / 60);
+    const empty = { tips: [], all: [], unmatched: [], kambiFiltered: 0, pp: { exact: 0, alt: 0, kalshi: 0, none: 0 }, offers: 0, fair_age_min: age };
+    if (cfg.max_fair_age_min && age > cfg.max_fair_age_min)
+      return { ...empty, log: [`STARÉ DATA: férové kurzy jsou ${age} min staré (limit ${cfg.max_fair_age_min}) – tipy nevydávám, počkej na další běh fair-odds`] };
+    const offers = betanoOffers(pages), log = [];
+    const cnt = {};
+    for (const p of pages) { const k = `${p.sport}/${p.kind}`; cnt[k] = (cnt[k] || 0) + (p.events || []).length; }
+    log.push("Betano " + Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(", "));
+    const res = findValue(offers, fair, cfg, Date.now() / 1000), pp = res.pp;
+    log.push(`Betano: ${offers.length} kurzů | body hráčů ${pp.exact} přesně / ${pp.alt} jiná linie / ${pp.kalshi} Kalshi / ${pp.none} bez zdroje`);
+    return { ...res, log, offers: offers.length, fair_age_min: age };
+  }
+
   const DEFAULT_CFG = {
+    // sázkovky ve skenu (7. 12. 2026): Betano zapnuté, Tipsport dočasně pozastavený (zapnout zpět: tipsport: true)
+    books: { tipsport: false, betano: true },
+    // Betano: výpis „Nadcházející“ po dnech (dny do hours_ahead) + detail nejlepších spárovaných zápasů (stránka ~1 s)
+    betano: { sports: BT_SLUG, detail: { detail_max: 20, detail_max_tennis: 8, detail_quota: { fotbal: 10, hokej: 6, basketbal: 15 }, detail_hours_ahead: 30 } },
     bankroll_czk: 10000, kelly_fraction: 0.25, max_stake_pct: 0.02, min_stake_czk: 20, stake_rounding_czk: 10,
     // hranice EV: Roman chce 3 % všude (28. 11. 2026). Odstupňování podle limitu Pinnacle jde vrátit
     // např. na [{2000: 0.03}, {500: 0.05}], low 0.08, props 0.08.
@@ -924,7 +1115,7 @@ const VB = (() => {
   };
 
   return { normalize, nameSimilarity, firstNameClash, ratio, matchEvent, parseOffers, parseDetail, swapKey, entryOf, derivedEntry, dProb, findValue, kelly, ppProb, lookupProp, robustDerived, fetchTipsport, fetchDetails, mkey, scan, startScan,
-    pickDetails, requiredEv, DEFAULT_CFG };
+    pickDetails, requiredEv, betanoExtract, parseBetano, betanoTargets, betanoScan, DEFAULT_CFG };
 })();
 
 if (typeof module !== "undefined") module.exports = VB;
