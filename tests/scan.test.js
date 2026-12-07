@@ -551,3 +551,19 @@ console.log("OK jeden tip na zápas");
   assert.ok(VB.matchEvent({ home: "Hradec Králové", away: "HC Litvínov", start_ts: 1000, sport: "hokej" }, [g("Mountfield HK", "HC Litvinov")], c3));
   console.log("OK obecná slova v názvech");
 }
+
+// Betano: doskoky a asistence hráčů (milníky N+) + párování s Pinnacle na přesné linii
+{
+  const s = (name, price) => [name, price, 0, null, 0];
+  const st3 = Date.now() + 3 * 3600e3;
+  const ev = { id: "9", name: "Indiana Pacers - Miami Heat", url: "/z/9/", start: st3, lg: "USA - NBA", parts: ["Indiana Pacers", "Miami Heat"], mk: [
+    { t: "PLTR", n: "Doskoky", s: [], tl: { title: "Doskoky", cols: [], rows: [{ title: "Bam Adebayo", s: [s("9+", 1.5), s("10+", 2.05)] }] } },
+    { t: "PALA", n: "Asistence", s: [], tl: { title: "Asistence", cols: [], rows: [{ title: "Tyrese Haliburton", s: [s("9+", 1.8)] }] } }] };
+  const o = VB.parseBetano(ev, "basketbal").map((x) => `${x.market}:${x.player}:${x.line}@${x.odds}`).sort();
+  assert.deepStrictEqual(o, ["player_assists:Tyrese Haliburton:8.5@1.8", "player_rebounds:Bam Adebayo:8.5@1.5", "player_rebounds:Bam Adebayo:9.5@2.05"], JSON.stringify(o));
+  const f = { generated: Date.now() / 1000, games: [{ s: "basketbal", h: "Indiana Pacers", a: "Miami Heat", t: st3 / 1000, lg: "NBA", m: { "ml2|": { home: [0.5, "x"], away: [0.5, "y"], _l: 3000 } }, p: [
+    { k: "player_rebounds", pl: "Bam Adebayo", l: 9.5, lim: 500, o: { over: [0.55, "r1"], under: [0.45, "r2"] } }] }] };
+  const r = VB.betanoScan(f, { ...VB.DEFAULT_CFG }, [{ sport: "basketbal", kind: "event", events: [ev] }]);
+  assert.deepStrictEqual(r.tips.map((t) => `${t.market}:${t.line}:${t.label}`), ["player_rebounds:9.5:Doskoky hráče Bam Adebayo: více než 9.5"]);
+  console.log("OK Betano doskoky a asistence");
+}

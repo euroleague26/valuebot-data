@@ -130,12 +130,17 @@ def classify_special(desc: str, names: list[str]):
             return "player_points", player
         if stat in ("assists", "ast") and lnames <= {"over", "under"}:
             return "player_assists", player
+        if stat in ("rebounds", "reb", "rebs") and lnames <= {"over", "under"}:
+            return "player_rebounds", player
     m = re.match(r"^(.*?)\s+total points\b", d, re.I)
     if m and lnames <= {"over", "under"}:
         return "player_points", m.group(1).strip()
     m = re.match(r"^(.*?)\s+total assists\b", d, re.I)
     if m and lnames <= {"over", "under"}:
         return "player_assists", m.group(1).strip()
+    m = re.match(r"^(.*?)\s+total rebounds\b", d, re.I)
+    if m and lnames <= {"over", "under"}:
+        return "player_rebounds", m.group(1).strip()
     # NHL: "Matt Coronato Total Goals" over/under 0.5 = dá gól ano/ne (jiné linie se zahodí)
     m = re.match(r"^(.*?)\s+total goals\b", d, re.I)
     if m and lnames <= {"over", "under"}:
@@ -270,7 +275,7 @@ def build_snapshot(per_sport: dict[str, tuple[list, list]]) -> Snapshot:
                             prop = None
                             break
                         sel = {"over": "yes", "under": "no"}.get(sel)
-                    if kind in ("player_points", "player_assists") and pts is not None:
+                    if kind in ("player_points", "player_assists", "player_rebounds") and pts is not None:
                         prop["line"] = float(pts)
                     if sel:
                         ref = f"p:{m['id']}:{pid}"
@@ -323,7 +328,7 @@ def lookup_prop(game: dict, kind: str, player: str, line, selection: str, min_si
     for pr in game["props"]:
         if pr["kind"] != kind:
             continue
-        if kind in ("player_points", "player_assists") and (pr["line"] is None or line is None or abs(pr["line"] - line) > 1e-9):
+        if kind in ("player_points", "player_assists", "player_rebounds") and (pr["line"] is None or line is None or abs(pr["line"] - line) > 1e-9):
             continue
         s = name_similarity(player, pr["player"])
         if best is None or s > best[0]:

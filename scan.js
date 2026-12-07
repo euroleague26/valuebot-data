@@ -580,8 +580,8 @@ const VB = (() => {
 
   // ---- výpočet ----
   const mkey = (market, line) => (line === null || line === undefined ? `${market}|` : `${market}|${Number(line)}`);
-  const PROPS = new Set(["scorer", "player_points", "player_assists"]);
-  const LINE_PROPS = new Set(["player_points", "player_assists"]); // props s linií (over/under)
+  const PROPS = new Set(["scorer", "player_points", "player_assists", "player_rebounds"]);
+  const LINE_PROPS = new Set(["player_points", "player_assists", "player_rebounds"]); // props s linií (over/under)
   const FLIP = { home: "away", away: "home" };
 
   function lookupMain(game, market, line, sel, swapped) {
@@ -959,8 +959,9 @@ const VB = (() => {
     const bo5 = e.mk.some((m) => m.t === "BTOF" && m.s.some((s) => /^3\s*-/.test(s[0])));
     for (const m of e.mk) {
       // props: body hráčů (basket, milníky „N+“ nebo méně/více) a střelci (fotbal, hokej; sloupec „Ano“)
-      if (m.tl && ((sport === "basketbal" && m.t === "PLNP") || ((sport === "fotbal" || sport === "hokej") && m.t === "PSCR"))) {
-        const market = m.t === "PLNP" ? "player_points" : "scorer";
+      const BT_PROP = { PLNP: "player_points", PALA: "player_assists", PLTR: "player_rebounds" };
+      if (m.tl && ((sport === "basketbal" && BT_PROP[m.t]) || ((sport === "fotbal" || sport === "hokej") && m.t === "PSCR"))) {
+        const market = sport === "basketbal" ? BT_PROP[m.t] : "scorer";
         for (const r of m.tl.rows) {
           const player = (r.title || "").trim();
           if (!player) continue;
@@ -977,7 +978,8 @@ const VB = (() => {
             const key = `${market}|${player}|${line}|${sel}`, prev = best.get(key);
             if (prev && prev.odds >= odd) continue;
             best.set(key, { ...base, market, player, line, selection: sel, odds: odd,
-              label: market === "scorer" ? `Střelec gólu ${player}: dá gól` : `Body hráče ${player}: ${sel === "over" ? "více" : "méně"} než ${line}` });
+              label: market === "scorer" ? `Střelec gólu ${player}: dá gól`
+                : `${{ player_points: "Body", player_assists: "Asistence", player_rebounds: "Doskoky" }[market]} hráče ${player}: ${sel === "over" ? "více" : "méně"} než ${line}` });
           }
         }
         continue;
@@ -1110,7 +1112,7 @@ const VB = (() => {
     //   basket handicap/součet (NBA, Euroliga), fotbal asijský handicap/součet (top ligy), hokej vítěz/handicap/součet
     //   vč. prodloužení i v základní době (NHL). Tenis bez gamů na Romanovo přání.
     focus: {
-      basketbal: ["^ml2\\|$", "^player_points$", { re: "^(spread|total)\\|", min_limit: 1000, direct: true }],
+      basketbal: ["^ml2\\|$", "^player_(points|assists|rebounds)$", { re: "^(spread|total)\\|", min_limit: 1000, direct: true }],
       hokej: ["^scorer$", "^player_points$", { re: "^(ml2|ml3|spread|total)(@6)?\\|", min_limit: 1000, direct: true }],
       fotbal: ["^ml3\\|$", "^dc\\|$", "^dnb\\|$", "^scorer$", { re: "^(spread|total)\\|", min_limit: 1000, direct: true }],
       tenis: ["^ml2(@\\d+)?\\|$", "^total\\|", "^spread\\|-?1\\.5$"],

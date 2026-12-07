@@ -81,3 +81,9 @@ class Specials(unittest.TestCase):
         self.assertEqual(c("Matt Coronato Total Goals", ou), ("scorer_ou", "Matt Coronato"))
         self.assertIsNone(c("Colorado Avalanche Goals", ou))
         self.assertIsNone(c("Sergei Bobrovsky Total Saves", ou))
+
+
+def test_classify_rebounds():
+    from fair.pinnacle import classify_special
+    assert classify_special("Bam Adebayo (Rebounds)", ["Over", "Under"]) == ("player_rebounds", "Bam Adebayo")
+    assert classify_special("Bam Adebayo Total Rebounds", ["Over", "Under"]) == ("player_rebounds", "Bam Adebayo")
