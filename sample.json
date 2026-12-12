@@ -1,0 +1,2560 @@
+{
+ "skoky na lyžích": {
+  "n_matchups": 8,
+  "n_markets": 0,
+  "types": [
+   "matchup"
+  ],
+  "matchups": [
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642069085,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Germany",
+     "id": 303007,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "HS142 Titisee-Neustadt - 0010 - Event 1",
+     "sequence": 6,
+     "sport": {
+      "featureOrder": -1,
+      "id": 42,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 8,
+      "matchupCountSE": 8,
+      "name": "Ski Jumping",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Kacper Tomasiak",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Raffael Zimmermann",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 44768,
+    "startTime": "2026-12-12T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716520550
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642069086,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Germany",
+     "id": 303007,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "HS142 Titisee-Neustadt - 0010 - Event 1",
+     "sequence": 6,
+     "sport": {
+      "featureOrder": -1,
+      "id": 42,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 8,
+      "matchupCountSE": 8,
+      "name": "Ski Jumping",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Daniel Tschofenig",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Kristoffer Eriksen Sundal",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 44768,
+    "startTime": "2026-12-12T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716520550
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642069080,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Germany",
+     "id": 303007,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "HS142 Titisee-Neustadt - 0010 - Event 1",
+     "sequence": 6,
+     "sport": {
+      "featureOrder": -1,
+      "id": 42,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 8,
+      "matchupCountSE": 8,
+      "name": "Ski Jumping",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Stephan Embacher",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Anze Lanisek",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 44768,
+    "startTime": "2026-12-12T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716520550
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642069082,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Germany",
+     "id": 303007,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "HS142 Titisee-Neustadt - 0010 - Event 1",
+     "sequence": 6,
+     "sport": {
+      "featureOrder": -1,
+      "id": 42,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 8,
+      "matchupCountSE": 8,
+      "name": "Ski Jumping",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Jan Hoerl",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Ren Nikaido",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 44768,
+    "startTime": "2026-12-12T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716520550
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642069084,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Germany",
+     "id": 303007,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "HS142 Titisee-Neustadt - 0010 - Event 1",
+     "sequence": 6,
+     "sport": {
+      "featureOrder": -1,
+      "id": 42,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 8,
+      "matchupCountSE": 8,
+      "name": "Ski Jumping",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Marius Lindvik",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Ryoyu Kobayashi",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 44768,
+    "startTime": "2026-12-12T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716520550
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642069079,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Germany",
+     "id": 303007,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "HS142 Titisee-Neustadt - 0010 - Event 1",
+     "sequence": 6,
+     "sport": {
+      "featureOrder": -1,
+      "id": 42,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 8,
+      "matchupCountSE": 8,
+      "name": "Ski Jumping",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Halvor Egner Granerud",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Gregor Deschwanden",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 44768,
+    "startTime": "2026-12-12T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716520550
+   }
+  ],
+  "markets": []
+ },
+ "biatlon": {
+  "n_matchups": 59,
+  "n_markets": 58,
+  "types": [
+   "matchup"
+  ],
+  "matchups": [
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642110193,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303016,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 31,
+     "matchupCountSE": 31,
+     "name": "12.5km Pursuit Le Grand Bornand",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 59,
+      "matchupCountSE": 59,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "unique_matchups",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Sturla Holm Laegreid",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Eric Perrot",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T13:45:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 12020,
+    "startTime": "2026-12-12T13:45:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716658080
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642127812,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303016,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 31,
+     "matchupCountSE": 31,
+     "name": "12.5km Pursuit Le Grand Bornand",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 59,
+      "matchupCountSE": 59,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Sebastian Stalder",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Olli Hiidensalo",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T13:45:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 12020,
+    "startTime": "2026-12-12T13:45:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716636965
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642127816,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303016,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 31,
+     "matchupCountSE": 31,
+     "name": "12.5km Pursuit Le Grand Bornand",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 59,
+      "matchupCountSE": 59,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Einar Hedegart",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Quentin Fillon Maillet",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T13:45:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 12020,
+    "startTime": "2026-12-12T13:45:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716637256
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642126442,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 200310,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 28,
+     "matchupCountSE": 28,
+     "name": "10km Pursuit Le Grand Bornand - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 59,
+      "matchupCountSE": 59,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Sonja Leinamo",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Lora Hristova",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T11:15:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 30372,
+    "startTime": "2026-12-12T11:15:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716634828
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642039729,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 200310,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 28,
+     "matchupCountSE": 28,
+     "name": "10km Pursuit Le Grand Bornand - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 59,
+      "matchupCountSE": 59,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Karoline Offigstad Knotten",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Julia Simon",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T11:15:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 30372,
+    "startTime": "2026-12-12T11:15:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716493508
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642039723,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 200310,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 28,
+     "matchupCountSE": 28,
+     "name": "10km Pursuit Le Grand Bornand - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 59,
+      "matchupCountSE": 59,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Amy Baserga",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Milena Todorova",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T11:15:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 30372,
+    "startTime": "2026-12-12T11:15:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716493340
+   }
+  ],
+  "markets": [
+   {
+    "cutoffAt": "2026-12-12T13:45:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642110193,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -138
+     },
+     {
+      "designation": "away",
+      "price": 113
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835408123
+   },
+   {
+    "cutoffAt": "2026-12-12T11:15:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642039723,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -177
+     },
+     {
+      "designation": "away",
+      "price": 143
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835341920
+   },
+   {
+    "cutoffAt": "2026-12-12T13:45:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642127816,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -162
+     },
+     {
+      "designation": "away",
+      "price": 132
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835343469
+   },
+   {
+    "cutoffAt": "2026-12-12T13:45:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642127812,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -170
+     },
+     {
+      "designation": "away",
+      "price": 138
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835331596
+   },
+   {
+    "cutoffAt": "2026-12-12T11:15:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 750,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642039729,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -181
+     },
+     {
+      "designation": "away",
+      "price": 146
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835406186
+   },
+   {
+    "cutoffAt": "2026-12-12T11:15:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 750,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642126442,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 159
+     },
+     {
+      "designation": "away",
+      "price": -199
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835400746
+   }
+  ]
+ },
+ "běh na lyžích": {
+  "n_matchups": 34,
+  "n_markets": 25,
+  "types": [
+   "matchup"
+  ],
+  "matchups": [
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641976366,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Switzerland",
+     "id": 303006,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 15,
+     "matchupCountSE": 15,
+     "name": "Sprint Skate Davos - 0018 - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 34,
+      "matchupCountSE": 34,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Coletta Rydzek",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Johanna Haegstroem",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T13:30:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 29284,
+    "startTime": "2026-12-12T13:30:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716594103
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642042695,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Switzerland",
+     "id": 303017,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "5km Mass Start Skate Davos - 0015",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 34,
+      "matchupCountSE": 34,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Martino Carollo",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Davide Graz",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-13T10:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 5860,
+    "startTime": "2026-12-13T10:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716599014
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642042700,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Switzerland",
+     "id": 303017,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 8,
+     "matchupCountSE": 8,
+     "name": "5km Mass Start Skate Davos - 0015",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 34,
+      "matchupCountSE": 34,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Emil Iversen",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Gus Schumacher",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-13T10:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "closed"
+     }
+    ],
+    "rotation": 5860,
+    "startTime": "2026-12-13T10:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 0,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716599014
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641976367,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Switzerland",
+     "id": 303006,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 15,
+     "matchupCountSE": 15,
+     "name": "Sprint Skate Davos - 0018 - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 34,
+      "matchupCountSE": 34,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Linn Svahn",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Jonna Sundling",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T13:30:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 29284,
+    "startTime": "2026-12-12T13:30:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716588015
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1641976638,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Switzerland",
+     "id": 302931,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 11,
+     "matchupCountSE": 11,
+     "name": "Sprint Skate Davos - 0019",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 34,
+      "matchupCountSE": 34,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Gus Schumacher",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "George Ersson",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T13:30:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 24886,
+    "startTime": "2026-12-12T13:30:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716591981
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642126112,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Switzerland",
+     "id": 302931,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 11,
+     "matchupCountSE": 11,
+     "name": "Sprint Skate Davos - 0019",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 34,
+      "matchupCountSE": 34,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Emil Liekari",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Lauri Vuorinen",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2026-12-12T13:30:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 24886,
+    "startTime": "2026-12-12T13:30:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 716647926
+   }
+  ],
+  "markets": [
+   {
+    "cutoffAt": "2026-12-12T13:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641976366,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 134
+     },
+     {
+      "designation": "away",
+      "price": -168
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835329596
+   },
+   {
+    "cutoffAt": "2026-12-12T13:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641976367,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -303
+     },
+     {
+      "designation": "away",
+      "price": 222
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835359778
+   },
+   {
+    "cutoffAt": "2026-12-12T13:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642126112,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -310
+     },
+     {
+      "designation": "away",
+      "price": 226
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835358906
+   },
+   {
+    "cutoffAt": "2026-12-12T13:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641976638,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -203
+     },
+     {
+      "designation": "away",
+      "price": 158
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835315085
+   }
+  ]
+ },
+ "hokej_units": {
+  "('Goals', True, 'special')": 94,
+  "('Assists', True, 'special')": 67,
+  "('Regular', True, 'special')": 94,
+  "('Shots On Goal', True, 'special')": 48,
+  "('Regular', False, 'matchup')": 193,
+  "('Place 1st', False, 'special')": 5,
+  "('Regular', True, 'matchup')": 1
+ },
+ "hokej_markets": {
+  "game": [
+   "Columbus Blue Jackets",
+   "Montreal Canadiens"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    2,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    3,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "spread",
+    2,
+    null,
+    false
+   ],
+   [
+    "spread",
+    2,
+    null,
+    true
+   ],
+   [
+    "spread",
+    3,
+    null,
+    false
+   ],
+   [
+    "spread",
+    3,
+    null,
+    true
+   ],
+   [
+    "spread",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    6,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    2,
+    null,
+    false
+   ],
+   [
+    "total",
+    2,
+    null,
+    true
+   ],
+   [
+    "total",
+    3,
+    null,
+    false
+   ],
+   [
+    "total",
+    3,
+    null,
+    true
+   ],
+   [
+    "total",
+    6,
+    null,
+    false
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2026-12-12T18:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;6;tt;2.5;home",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641782034,
+    "period": 6,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 2.5,
+      "price": -134
+     },
+     {
+      "designation": "under",
+      "points": 2.5,
+      "price": 109
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3835362671
+   },
+   {
+    "cutoffAt": "2026-12-12T18:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;6;tt;1.5;home",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641782034,
+    "period": 6,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 1.5,
+      "price": -424
+     },
+     {
+      "designation": "under",
+      "points": 1.5,
+      "price": 296
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3835362671
+   },
+   {
+    "cutoffAt": "2026-12-12T18:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;6;tt;3.5;home",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641782034,
+    "period": 6,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 3.5,
+      "price": 174
+     },
+     {
+      "designation": "under",
+      "points": 3.5,
+      "price": -229
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3835362671
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-12T18:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641782034,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 100
+     },
+     {
+      "designation": "away",
+      "price": -119
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835362671
+   },
+   {
+    "cutoffAt": "2026-12-12T18:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641782034,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -156
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 126
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3835362671
+   },
+   {
+    "cutoffAt": "2026-12-12T18:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641782034,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -171
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 137
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3835362671
+   },
+   {
+    "cutoffAt": "2026-12-12T18:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;0.5",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641782034,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": 0.5,
+      "price": -203
+     },
+     {
+      "designation": "away",
+      "points": -0.5,
+      "price": 168
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3835362671
+   }
+  ]
+ },
+ "basketbal_units": {
+  "('Regular', False, 'matchup')": 567,
+  "('Place 1st', False, 'special')": 2,
+  "('Threes Made', True, 'special')": 50,
+  "('Points', True, 'special')": 72,
+  "('Assists', True, 'special')": 23,
+  "('Rebounds', True, 'special')": 40,
+  "('Regular', False, 'special')": 4,
+  "('Regular', True, 'matchup')": 9
+ },
+ "basketbal_markets": {
+  "game": [
+   "Holbaek",
+   "Vejen"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-12T13:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 200,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641747565,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -230
+     },
+     {
+      "designation": "away",
+      "price": 162
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835294397
+   },
+   {
+    "cutoffAt": "2026-12-12T13:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-3.0",
+    "limits": [
+     {
+      "amount": 200,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641747565,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -3.0,
+      "price": -118
+     },
+     {
+      "designation": "away",
+      "points": 3.0,
+      "price": -112
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3835294397
+   },
+   {
+    "cutoffAt": "2026-12-12T13:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;1;s;-4.0",
+    "limits": [
+     {
+      "amount": 200,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641747565,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -4.0,
+      "price": 103
+     },
+     {
+      "designation": "away",
+      "points": 4.0,
+      "price": -139
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3835294397
+   },
+   {
+    "cutoffAt": "2026-12-12T13:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;1;s;-3.5",
+    "limits": [
+     {
+      "amount": 200,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1641747565,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -3.5,
+      "price": -107
+     },
+     {
+      "designation": "away",
+      "points": 3.5,
+      "price": -125
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3835294397
+   }
+  ]
+ },
+ "tenis_units": {
+  "('Sets', False, 'matchup')": 33,
+  "('Sets', True, 'matchup')": 4,
+  "('Games', True, 'matchup')": 37,
+  "('Place 1st', False, 'special')": 1
+ },
+ "tenis_markets": {
+  "game": [
+   "Jan Kumstat",
+   "Darwin Blanch"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-12T19:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 900,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642113897,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -214
+     },
+     {
+      "designation": "away",
+      "price": 177
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3835410275
+   }
+  ]
+ }
+}
