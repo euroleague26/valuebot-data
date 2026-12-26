@@ -1,0 +1,1252 @@
+{
+ "fotbal_units": {
+  "('Regular', True, 'special')": 4461,
+  "('CombinedResult', True, 'special')": 336,
+  "('Regular', False, 'matchup')": 407,
+  "('1st Goal', True, 'special')": 188,
+  "('Corners', True, 'matchup')": 91,
+  "('Place 1st', False, 'special')": 12,
+  "('Regular', True, 'matchup')": 10,
+  "('Bookings', True, 'matchup')": 6,
+  "('2nd Goal', True, 'special')": 1,
+  "('Method Of Victory', True, 'special')": 1,
+  "('Regular', False, 'special')": 1
+ },
+ "fotbal_markets": {
+  "game": [
+   "Kaiserslautern",
+   "Energie Cottbus"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2027-01-17T12:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;tt;2.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642535610,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 2.5,
+      "price": 135
+     },
+     {
+      "designation": "under",
+      "points": 2.5,
+      "price": -168
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3846595162
+   },
+   {
+    "cutoffAt": "2027-01-17T12:30:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;1.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642535610,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 1.5,
+      "price": -242
+     },
+     {
+      "designation": "under",
+      "points": 1.5,
+      "price": 189
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3846595162
+   },
+   {
+    "cutoffAt": "2027-01-17T12:30:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;3.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642535610,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 3.5,
+      "price": 369
+     },
+     {
+      "designation": "under",
+      "points": 3.5,
+      "price": -516
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3846595162
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2027-01-17T12:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642535610,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -101
+     },
+     {
+      "designation": "away",
+      "price": 409
+     },
+     {
+      "designation": "draw",
+      "price": 179
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3846595162
+   },
+   {
+    "cutoffAt": "2027-01-17T12:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642535610,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -211
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 172
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3846595162
+   },
+   {
+    "cutoffAt": "2027-01-17T12:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642535610,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": 135
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": -163
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3846595162
+   },
+   {
+    "cutoffAt": "2027-01-17T12:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-0.5",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642535610,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -0.5,
+      "price": -101
+     },
+     {
+      "designation": "away",
+      "points": 0.5,
+      "price": -120
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3846595162
+   }
+  ]
+ },
+ "hokej_units": {
+  "('Shots On Goal', True, 'special')": 139,
+  "('Assists', True, 'special')": 152,
+  "('Points', True, 'special')": 206,
+  "('Goals', True, 'special')": 137,
+  "('Regular', True, 'special')": 96,
+  "('Regular', False, 'matchup')": 209,
+  "('Place 1st', False, 'special')": 5,
+  "('Regular', True, 'matchup')": 3,
+  "('Daily Total', False, 'matchup')": 1,
+  "('Saves', True, 'special')": 19
+ },
+ "hokej_markets": {
+  "game": [
+   "Nashville Predators",
+   "Detroit Red Wings"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    2,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    3,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "spread",
+    2,
+    null,
+    false
+   ],
+   [
+    "spread",
+    2,
+    null,
+    true
+   ],
+   [
+    "spread",
+    3,
+    null,
+    false
+   ],
+   [
+    "spread",
+    3,
+    null,
+    true
+   ],
+   [
+    "spread",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    6,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    2,
+    null,
+    false
+   ],
+   [
+    "total",
+    2,
+    null,
+    true
+   ],
+   [
+    "total",
+    3,
+    null,
+    false
+   ],
+   [
+    "total",
+    3,
+    null,
+    true
+   ],
+   [
+    "total",
+    6,
+    null,
+    false
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2026-12-27T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;tt;3.5;home",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642460940,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 3.5,
+      "price": 126
+     },
+     {
+      "designation": "under",
+      "points": 3.5,
+      "price": -151
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847269370
+   },
+   {
+    "cutoffAt": "2026-12-27T00:07:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;2.5;home",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642460940,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 2.5,
+      "price": -194
+     },
+     {
+      "designation": "under",
+      "points": 2.5,
+      "price": 155
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847269370
+   },
+   {
+    "cutoffAt": "2026-12-27T00:07:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;4.5;home",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642460940,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 4.5,
+      "price": 290
+     },
+     {
+      "designation": "under",
+      "points": 4.5,
+      "price": -391
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847269370
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-27T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642460940,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -128
+     },
+     {
+      "designation": "away",
+      "price": 110
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3847269370
+   },
+   {
+    "cutoffAt": "2026-12-27T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642460940,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -182
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 149
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847269370
+   },
+   {
+    "cutoffAt": "2026-12-27T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642460940,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -152
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 125
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847269370
+   },
+   {
+    "cutoffAt": "2026-12-27T00:07:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-0.5",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642460940,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -0.5,
+      "price": 160
+     },
+     {
+      "designation": "away",
+      "points": 0.5,
+      "price": -189
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3847269370
+   }
+  ]
+ },
+ "basketbal_units": {
+  "('Threes Made', True, 'special')": 59,
+  "('Regular', False, 'matchup')": 211,
+  "('Rebounds', True, 'special')": 58,
+  "('Points', True, 'special')": 111,
+  "('Pts & Rebs & Asts', True, 'special')": 19,
+  "('Regular', False, 'special')": 3,
+  "('Assists', True, 'special')": 23,
+  "('Regular', True, 'matchup')": 11,
+  "('Regular', True, 'special')": 6,
+  "('Place 1st', False, 'special')": 2
+ },
+ "basketbal_markets": {
+  "game": [
+   "Brooklyn Nets",
+   "New Orleans Pelicans"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    3,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    4,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "spread",
+    3,
+    null,
+    false
+   ],
+   [
+    "spread",
+    3,
+    null,
+    true
+   ],
+   [
+    "spread",
+    4,
+    null,
+    false
+   ],
+   [
+    "spread",
+    4,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    4,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    4,
+    "home",
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    3,
+    null,
+    false
+   ],
+   [
+    "total",
+    3,
+    null,
+    true
+   ],
+   [
+    "total",
+    4,
+    null,
+    false
+   ],
+   [
+    "total",
+    4,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2026-12-26T23:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;tt;112.5;home",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642455982,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 112.5,
+      "price": -104
+     },
+     {
+      "designation": "under",
+      "points": 112.5,
+      "price": -112
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847279453
+   },
+   {
+    "cutoffAt": "2026-12-26T23:10:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;110.5;home",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642455982,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 110.5,
+      "price": -141
+     },
+     {
+      "designation": "under",
+      "points": 110.5,
+      "price": 118
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847279453
+   },
+   {
+    "cutoffAt": "2026-12-26T23:10:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;111.5;home",
+    "limits": [
+     {
+      "amount": 2000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642455982,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 111.5,
+      "price": -122
+     },
+     {
+      "designation": "under",
+      "points": 111.5,
+      "price": 102
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847279453
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-26T23:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 3000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642455982,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -116
+     },
+     {
+      "designation": "away",
+      "price": 103
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3847282733
+   },
+   {
+    "cutoffAt": "2026-12-26T23:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;57.5;home",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642455982,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 57.5,
+      "price": -109
+     },
+     {
+      "designation": "under",
+      "points": 57.5,
+      "price": -107
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847282733
+   },
+   {
+    "cutoffAt": "2026-12-26T23:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;57.5;away",
+    "limits": [
+     {
+      "amount": 1000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642455982,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 57.5,
+      "price": 104
+     },
+     {
+      "designation": "under",
+      "points": 57.5,
+      "price": -122
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3847282733
+   },
+   {
+    "cutoffAt": "2026-12-26T23:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-0.5",
+    "limits": [
+     {
+      "amount": 5000,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642455982,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -0.5,
+      "price": -106
+     },
+     {
+      "designation": "away",
+      "points": 0.5,
+      "price": -106
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3847282733
+   }
+  ]
+ },
+ "tenis_units": {
+  "('Games', True, 'matchup')": 8,
+  "('Sets', False, 'matchup')": 8,
+  "('Place 1st', False, 'special')": 4
+ },
+ "tenis_markets": {
+  "game": [
+   "Victoria Milovanova",
+   "Sahaja Yamalapalli"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ]
+  ],
+  "team_total_rows": [],
+  "period1_rows": [
+   {
+    "cutoffAt": "2026-12-27T04:30:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642575075,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 118
+     },
+     {
+      "designation": "away",
+      "price": -154
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3847225044
+   }
+  ]
+ }
+}
