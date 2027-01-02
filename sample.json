@@ -1,0 +1,3091 @@
+{
+ "alpské lyžování": {
+  "n_matchups": 33,
+  "n_markets": 33,
+  "types": [
+   "matchup"
+  ],
+  "matchups": [
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642741190,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 303180,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 18,
+     "matchupCountSE": 18,
+     "name": "Giant Slalom Kranjska Gora - 0026",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 33,
+      "matchupCountSE": 33,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Stefan Brennsteiner",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Atle Lie McGrath",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 49748,
+    "startTime": "2027-01-02T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718667118
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642741192,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 303180,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 18,
+     "matchupCountSE": 18,
+     "name": "Giant Slalom Kranjska Gora - 0026",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 33,
+      "matchupCountSE": 33,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Fabian Gratz",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Alex Vinatzer",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 49748,
+    "startTime": "2027-01-02T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718667051
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642741207,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 303180,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 18,
+     "matchupCountSE": 18,
+     "name": "Giant Slalom Kranjska Gora - 0026",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 33,
+      "matchupCountSE": 33,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Lucas Pinheiro Braathen",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "The Field",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 49748,
+    "startTime": "2027-01-02T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718835209
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642741231,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 303130,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 15,
+     "matchupCountSE": 15,
+     "name": "Slalom Kranjska Gora - 0027",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 33,
+      "matchupCountSE": 33,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Loic Meillard",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Atle Lie McGrath",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 38850,
+    "startTime": "2027-01-02T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718667272
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642741232,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 303130,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 15,
+     "matchupCountSE": 15,
+     "name": "Slalom Kranjska Gora - 0027",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 33,
+      "matchupCountSE": 33,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Tanguy Nef",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Fabian Ax Swartz",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 38850,
+    "startTime": "2027-01-02T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718667275
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811301,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 303130,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 15,
+     "matchupCountSE": 15,
+     "name": "Slalom Kranjska Gora - 0027",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 40,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 33,
+      "matchupCountSE": 33,
+      "name": "Alpine Skiing",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Lucas Pinheiro Braathen",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Loic Meillard",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:00:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 38850,
+    "startTime": "2027-01-02T09:00:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718821440
+   }
+  ],
+  "markets": [
+   {
+    "cutoffAt": "2027-01-02T09:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811301,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -204
+     },
+     {
+      "designation": "away",
+      "price": 162
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850098341
+   },
+   {
+    "cutoffAt": "2027-01-02T09:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642741232,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -179
+     },
+     {
+      "designation": "away",
+      "price": 145
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850097225
+   },
+   {
+    "cutoffAt": "2027-01-02T09:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642741190,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -221
+     },
+     {
+      "designation": "away",
+      "price": 174
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850189947
+   },
+   {
+    "cutoffAt": "2027-01-02T09:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642741231,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -150
+     },
+     {
+      "designation": "away",
+      "price": 123
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850098341
+   },
+   {
+    "cutoffAt": "2027-01-02T09:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642741192,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -148
+     },
+     {
+      "designation": "away",
+      "price": 121
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850150051
+   },
+   {
+    "cutoffAt": "2027-01-02T09:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 600,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642741207,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -131
+     },
+     {
+      "designation": "away",
+      "price": 108
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850209989
+   }
+  ]
+ },
+ "běh na lyžích": {
+  "n_matchups": 28,
+  "n_markets": 26,
+  "types": [
+   "matchup"
+  ],
+  "matchups": [
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811037,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303171,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 14,
+     "matchupCountSE": 14,
+     "name": "20km Mass Start Classic Les Rousses - 0027 - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 28,
+      "matchupCountSE": 28,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Linn Svahn",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Ebba Andersson",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:25:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 46238,
+    "startTime": "2027-01-02T09:25:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718838570
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811118,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303186,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 14,
+     "matchupCountSE": 14,
+     "name": "20km Mass Start Classic Les Rousses - 0028",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 28,
+      "matchupCountSE": 28,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Ville Ahonen",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Remi Lindholm",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T13:15:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 15804,
+    "startTime": "2027-01-02T13:15:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718820770
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642741593,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303186,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 14,
+     "matchupCountSE": 14,
+     "name": "20km Mass Start Classic Les Rousses - 0028",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 28,
+      "matchupCountSE": 28,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Theo Schely",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Erik Valnes",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T13:15:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 15804,
+    "startTime": "2027-01-02T13:15:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718796486
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811117,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303186,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 14,
+     "matchupCountSE": 14,
+     "name": "20km Mass Start Classic Les Rousses - 0028",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 28,
+      "matchupCountSE": 28,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Niko Anttola",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Ben Ogden",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T13:15:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 15804,
+    "startTime": "2027-01-02T13:15:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718820767
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642801013,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303171,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 14,
+     "matchupCountSE": 14,
+     "name": "20km Mass Start Classic Les Rousses - 0027 - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 28,
+      "matchupCountSE": 28,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Victoria Carl",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Heidi Weng",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:25:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 46238,
+    "startTime": "2027-01-02T09:25:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718794933
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642801063,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "France",
+     "id": 303171,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 14,
+     "matchupCountSE": 14,
+     "name": "20km Mass Start Classic Les Rousses - 0027 - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 43,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 28,
+      "matchupCountSE": 28,
+      "name": "Cross Country",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Victoria Carl",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "The Field",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T09:25:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 46238,
+    "startTime": "2027-01-02T09:25:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718835279
+   }
+  ],
+  "markets": [
+   {
+    "cutoffAt": "2027-01-02T09:25:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 750,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642801013,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -118
+     },
+     {
+      "designation": "away",
+      "price": -105
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850217416
+   },
+   {
+    "cutoffAt": "2027-01-02T09:25:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642801063,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 685
+     },
+     {
+      "designation": "away",
+      "price": -1586
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850209483
+   },
+   {
+    "cutoffAt": "2027-01-02T13:15:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811117,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -277
+     },
+     {
+      "designation": "away",
+      "price": 206
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850190888
+   },
+   {
+    "cutoffAt": "2027-01-02T09:25:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 750,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811037,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -125
+     },
+     {
+      "designation": "away",
+      "price": 101
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850217759
+   },
+   {
+    "cutoffAt": "2027-01-02T13:15:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811118,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -546
+     },
+     {
+      "designation": "away",
+      "price": 346
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850190958
+   },
+   {
+    "cutoffAt": "2027-01-02T13:15:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642741593,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 144
+     },
+     {
+      "designation": "away",
+      "price": -182
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850181142
+   }
+  ]
+ },
+ "f1": {
+  "n_matchups": 0,
+  "n_markets": 0,
+  "types": [],
+  "matchups": [],
+  "markets": []
+ },
+ "biatlon": {
+  "n_matchups": 115,
+  "n_markets": 115,
+  "types": [
+   "matchup"
+  ],
+  "matchups": [
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642812877,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 211634,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 16,
+     "matchupCountSE": 16,
+     "name": "4x6km Relay Pokljuka - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 115,
+      "matchupCountSE": 115,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "France",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Sweden",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T13:10:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 45842,
+    "startTime": "2027-01-02T13:10:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718821731
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811066,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 7949,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 41,
+     "matchupCountSE": 41,
+     "name": "10km Sprint Pokljuka",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 115,
+      "matchupCountSE": 115,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Vetle Sjåstad Christiansen",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Emilien Claude",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T10:25:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 47728,
+    "startTime": "2027-01-02T10:25:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718820031
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811089,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 7948,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 42,
+     "matchupCountSE": 42,
+     "name": "7.5km Sprint Pokljuka - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 115,
+      "matchupCountSE": 115,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Johanna Skottheim",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Gro Njoelstad Randby",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T13:10:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 17342,
+    "startTime": "2027-01-02T13:10:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718820264
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811052,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 7949,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 41,
+     "matchupCountSE": 41,
+     "name": "10km Sprint Pokljuka",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 115,
+      "matchupCountSE": 115,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Johan-Olav Botn",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Sturla Holm Laegreid",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T10:25:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 47728,
+    "startTime": "2027-01-02T10:25:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718819717
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811090,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 7948,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 42,
+     "matchupCountSE": 42,
+     "name": "7.5km Sprint Pokljuka - Women",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 115,
+      "matchupCountSE": 115,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Jeanne Richard",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Marketa Davidova",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T13:10:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 17342,
+    "startTime": "2027-01-02T13:10:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718820264
+   },
+   {
+    "ageLimit": 0,
+    "altTeaser": true,
+    "featureOrder": -1,
+    "hasAltSpread": false,
+    "hasAltTotal": false,
+    "hasBetshare": false,
+    "hasLive": false,
+    "hasMarkets": true,
+    "id": 1642811062,
+    "isBetshareEnabled": false,
+    "isFeatured": false,
+    "isHighlighted": false,
+    "isLive": false,
+    "isPromoted": false,
+    "league": {
+     "ageLimit": 0,
+     "featureOrder": -1,
+     "group": "Slovenia",
+     "id": 7949,
+     "isFeatured": false,
+     "isHidden": false,
+     "isPromoted": false,
+     "isSticky": false,
+     "matchupCount": 41,
+     "matchupCountSE": 41,
+     "name": "10km Sprint Pokljuka",
+     "sequence": 4,
+     "sport": {
+      "featureOrder": -1,
+      "id": 41,
+      "isFeatured": false,
+      "isHidden": false,
+      "isSticky": false,
+      "matchupCount": 115,
+      "matchupCountSE": 115,
+      "name": "Biathlon",
+      "primaryMarketType": "moneyline"
+     }
+    },
+    "liveMode": null,
+    "parent": null,
+    "parentId": null,
+    "parlayRestriction": "forbidden",
+    "participants": [
+     {
+      "alignment": "home",
+      "name": "Gaetan Paturel",
+      "order": 0,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     },
+     {
+      "alignment": "away",
+      "name": "Michal Krcmar",
+      "order": 1,
+      "stats": [
+       {
+        "period": 0
+       }
+      ]
+     }
+    ],
+    "periods": [
+     {
+      "cutoffAt": "2027-01-02T10:25:00Z",
+      "hasMoneyline": true,
+      "hasSpread": false,
+      "hasTeamTotal": false,
+      "hasTotal": false,
+      "period": 0,
+      "status": "open"
+     }
+    ],
+    "rotation": 47728,
+    "startTime": "2027-01-02T10:25:00Z",
+    "state": {},
+    "status": "pending",
+    "totalMarketCount": 1,
+    "type": "matchup",
+    "units": "Regular",
+    "version": 718819994
+   }
+  ],
+  "markets": [
+   {
+    "cutoffAt": "2027-01-02T10:25:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811066,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -201
+     },
+     {
+      "designation": "away",
+      "price": 160
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850121182
+   },
+   {
+    "cutoffAt": "2027-01-02T13:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811089,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 104
+     },
+     {
+      "designation": "away",
+      "price": -126
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850179610
+   },
+   {
+    "cutoffAt": "2027-01-02T13:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642812877,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -325
+     },
+     {
+      "designation": "away",
+      "price": 240
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850178566
+   },
+   {
+    "cutoffAt": "2027-01-02T10:25:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811062,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -128
+     },
+     {
+      "designation": "away",
+      "price": 105
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850122054
+   },
+   {
+    "cutoffAt": "2027-01-02T10:25:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811052,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 110
+     },
+     {
+      "designation": "away",
+      "price": -133
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850162757
+   },
+   {
+    "cutoffAt": "2027-01-02T13:10:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642811090,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -143
+     },
+     {
+      "designation": "away",
+      "price": 117
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850179582
+   }
+  ]
+ },
+ "fotbal_units": {
+  "('Regular', True, 'special')": 6686,
+  "('CombinedResult', True, 'special')": 347,
+  "('Regular', False, 'matchup')": 676,
+  "('1st Goal', True, 'special')": 274,
+  "('Corners', True, 'matchup')": 166,
+  "('Bookings', True, 'matchup')": 29,
+  "('Regular', True, 'matchup')": 10,
+  "('Place 1st', False, 'special')": 13,
+  "('2nd Goal', True, 'special')": 1,
+  "('Regular', False, 'special')": 1
+ },
+ "fotbal_markets": {
+  "game": [
+   "FC Magdeburg",
+   "Heidenheim"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2027-01-16T12:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;0;tt;1.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642531985,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 1.5,
+      "price": -163
+     },
+     {
+      "designation": "under",
+      "points": 1.5,
+      "price": 132
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3849456764
+   },
+   {
+    "cutoffAt": "2027-01-16T12:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642531985,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -838
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 549
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3849456764
+   },
+   {
+    "cutoffAt": "2027-01-16T12:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;0;tt;2.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642531985,
+    "period": 0,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 2.5,
+      "price": 193
+     },
+     {
+      "designation": "under",
+      "points": 2.5,
+      "price": -249
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3849456764
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2027-01-16T12:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642531985,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 141
+     },
+     {
+      "designation": "away",
+      "price": 284
+     },
+     {
+      "designation": "draw",
+      "price": 164
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3849456764
+   },
+   {
+    "cutoffAt": "2027-01-16T12:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642531985,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -163
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 134
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3849456764
+   },
+   {
+    "cutoffAt": "2027-01-16T12:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642531985,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": 103
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": -125
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3849456764
+   },
+   {
+    "cutoffAt": "2027-01-16T12:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-0.25",
+    "limits": [
+     {
+      "amount": 100,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642531985,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -0.25,
+      "price": -102
+     },
+     {
+      "designation": "away",
+      "points": 0.25,
+      "price": -118
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3849456764
+   }
+  ]
+ },
+ "hokej_units": {
+  "('Regular', True, 'special')": 125,
+  "('Goals', True, 'special')": 166,
+  "('Assists', True, 'special')": 119,
+  "('Regular', False, 'matchup')": 217,
+  "('Place 1st', False, 'special')": 4
+ },
+ "hokej_markets": {
+  "game": [
+   "Detroit Red Wings",
+   "Edmonton Oilers"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    2,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    3,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "spread",
+    2,
+    null,
+    false
+   ],
+   [
+    "spread",
+    2,
+    null,
+    true
+   ],
+   [
+    "spread",
+    3,
+    null,
+    false
+   ],
+   [
+    "spread",
+    3,
+    null,
+    true
+   ],
+   [
+    "spread",
+    6,
+    null,
+    false
+   ],
+   [
+    "spread",
+    6,
+    null,
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    0,
+    "home",
+    true
+   ],
+   [
+    "team_total",
+    1,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    1,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    2,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    3,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "away",
+    true
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    false
+   ],
+   [
+    "team_total",
+    6,
+    "home",
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    2,
+    null,
+    false
+   ],
+   [
+    "total",
+    2,
+    null,
+    true
+   ],
+   [
+    "total",
+    3,
+    null,
+    false
+   ],
+   [
+    "total",
+    3,
+    null,
+    true
+   ],
+   [
+    "total",
+    6,
+    null,
+    false
+   ]
+  ],
+  "team_total_rows": [
+   {
+    "cutoffAt": "2027-01-02T20:37:00+00:00",
+    "isAlternate": false,
+    "key": "s;2;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642677606,
+    "period": 2,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -171
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 137
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3850041661
+   },
+   {
+    "cutoffAt": "2027-01-02T20:37:00+00:00",
+    "isAlternate": false,
+    "key": "s;2;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642677606,
+    "period": 2,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -214
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 170
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3850041661
+   },
+   {
+    "cutoffAt": "2027-01-02T20:37:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642677606,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -147
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 119
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3850041661
+   }
+  ],
+  "period1_rows": [
+   {
+    "cutoffAt": "2027-01-02T20:37:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642677606,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": 110
+     },
+     {
+      "designation": "away",
+      "price": -131
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850041661
+   },
+   {
+    "cutoffAt": "2027-01-02T20:37:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;home",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642677606,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -147
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 119
+     }
+    ],
+    "side": "home",
+    "status": "open",
+    "type": "team_total",
+    "version": 3850041661
+   },
+   {
+    "cutoffAt": "2027-01-02T20:37:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;tt;0.5;away",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642677606,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "over",
+      "points": 0.5,
+      "price": -178
+     },
+     {
+      "designation": "under",
+      "points": 0.5,
+      "price": 143
+     }
+    ],
+    "side": "away",
+    "status": "open",
+    "type": "team_total",
+    "version": 3850041661
+   },
+   {
+    "cutoffAt": "2027-01-02T20:37:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;0.5",
+    "limits": [
+     {
+      "amount": 500,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642677606,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": 0.5,
+      "price": -191
+     },
+     {
+      "designation": "away",
+      "points": -0.5,
+      "price": 159
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3850041661
+   }
+  ]
+ },
+ "basketbal_units": {
+  "('Points', True, 'special')": 67,
+  "('Regular', False, 'matchup')": 381,
+  "('Rebounds', True, 'special')": 37,
+  "('Place 1st', False, 'special')": 2,
+  "('Threes Made', True, 'special')": 47,
+  "('Regular', False, 'special')": 2,
+  "('Assists', True, 'special')": 22,
+  "('Regular', True, 'matchup')": 3
+ },
+ "basketbal_markets": {
+  "game": [
+   "New Basket Brindisi",
+   "UEB Cividale"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "spread",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    1,
+    null,
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ],
+   [
+    "total",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    1,
+    null,
+    false
+   ],
+   [
+    "total",
+    1,
+    null,
+    true
+   ]
+  ],
+  "team_total_rows": [],
+  "period1_rows": [
+   {
+    "cutoffAt": "2027-01-03T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 125,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642749247,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -167
+     },
+     {
+      "designation": "away",
+      "price": 136
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850004468
+   },
+   {
+    "cutoffAt": "2027-01-03T17:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;s;-2.0",
+    "limits": [
+     {
+      "amount": 125,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642749247,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -2.0,
+      "price": -107
+     },
+     {
+      "designation": "away",
+      "points": 2.0,
+      "price": -113
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3850004468
+   },
+   {
+    "cutoffAt": "2027-01-03T17:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;1;s;-3.0",
+    "limits": [
+     {
+      "amount": 125,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642749247,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -3.0,
+      "price": 113
+     },
+     {
+      "designation": "away",
+      "points": 3.0,
+      "price": -140
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3850004468
+   },
+   {
+    "cutoffAt": "2027-01-03T17:00:00+00:00",
+    "isAlternate": true,
+    "key": "s;1;s;-2.5",
+    "limits": [
+     {
+      "amount": 125,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642749247,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "points": -2.5,
+      "price": 102
+     },
+     {
+      "designation": "away",
+      "points": 2.5,
+      "price": -125
+     }
+    ],
+    "status": "open",
+    "type": "spread",
+    "version": 3850004468
+   }
+  ]
+ },
+ "tenis_units": {
+  "('Sets', False, 'matchup')": 44,
+  "('Games', True, 'matchup')": 34,
+  "('Sets', True, 'matchup')": 4,
+  "('Place 1st', False, 'special')": 3
+ },
+ "tenis_markets": {
+  "game": [
+   "Mary Stoiana",
+   "Anna Siskova"
+  ],
+  "summary": [
+   [
+    "moneyline",
+    0,
+    null,
+    false
+   ],
+   [
+    "moneyline",
+    1,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    false
+   ],
+   [
+    "spread",
+    0,
+    null,
+    true
+   ],
+   [
+    "total",
+    0,
+    null,
+    false
+   ]
+  ],
+  "team_total_rows": [],
+  "period1_rows": [
+   {
+    "cutoffAt": "2027-01-02T22:00:00+00:00",
+    "isAlternate": false,
+    "key": "s;1;m",
+    "limits": [
+     {
+      "amount": 250,
+      "type": "maxRiskStake"
+     }
+    ],
+    "matchupId": 1642789277,
+    "period": 1,
+    "prices": [
+     {
+      "designation": "home",
+      "price": -182
+     },
+     {
+      "designation": "away",
+      "price": 148
+     }
+    ],
+    "status": "open",
+    "type": "moneyline",
+    "version": 3850201560
+   }
+  ]
+ }
+}
